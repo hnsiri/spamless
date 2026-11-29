@@ -1,2 +1,9 @@
 .remember/
 CLAUDE.local.md
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+ios/Spamless.xcodeproj/
+.DS_Store
