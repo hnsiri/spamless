@@ -149,6 +149,14 @@ User rules are stored in the same shape. Test vectors live in `patterns/tests.js
 
 ## The apps
 
+**UI kit and size (owner: "simple, well-known UI kit; app as small as possible"):**
+- **Android:** the built-in Material theme and widgets (`Theme.DeviceDefault`). It's Google's Material
+  Design shipped inside Android, so it adds 0 KB and looks native on each phone. Material Components and
+  Compose would add more than 1 MB.
+- **iOS:** SwiftUI, Apple's own kit.
+- Release APK budget: **≤ 1 MB**, checked in CI.
+- Both apps use the logo in `brand/logo.svg` (adaptive and themed icon on Android, a 1024 px icon on iOS).
+
 **Android:** Kotlin, **no third-party libraries** (no AndroidX), framework views and theme, R8 on.
 - minSdk 28 (Android 9): it has `MessagingStyle` `Person` and `isNotificationListenerAccessGranted`.
 - Permissions: only `INTERNET`, plus the listener service's `BIND_NOTIFICATION_LISTENER_SERVICE`.
@@ -189,8 +197,12 @@ android/                 Gradle project
 ios/                     project.yml, App/, FilterExtension/, Matcher/ (Swift package)
 patterns/community.json  community list (served via raw.githubusercontent.com)
 patterns/tests.json      shared test vectors
+brand/                   logo.svg (master), logo-mono.svg
 .github/workflows/       CI
-README.md                install guides (Android APK; iOS via SideStore + iloader), limits above
+README.md                for non-technical users: what it does, how it works, how to install (with screenshots)
+docs/development.md      technical: build, test, CI, release, signing, adb, IPA notes
+docs/patterns.md         technical: rule format, limits, contributing community rules
+CLAUDE.md                working rules, one-task-per-session workflow, lessons from reviews and tests
 ```
 
 ## CI/CD (GitHub Actions, public repo = free)
@@ -259,7 +271,8 @@ same file, with test vectors required for each new rule.
 
 ## Identity (decided)
 
-- App name: **Spamless**.
+- App name: **Spamless SMS** (README, GitHub, releases). The home-screen label is **Spamless**. The
+  extra word separates it from an unrelated iOS App Store app called "SpamLess".
 - Repo: https://github.com/hnsiri/spamless (public).
 - Android application ID / iOS bundle ID: `io.github.hnsiri.spamless`.
   - iOS extension: `io.github.hnsiri.spamless.filter`.

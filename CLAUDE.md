@@ -1,0 +1,106 @@
+# Spamless SMS: working rules
+
+Spamless SMS is a free, open-source, offline SMS spam filter.
+- **Android:** it hides spam notifications and counts them.
+- **iOS:** it files spam from unknown senders under Junk.
+
+Rules are the user's own plus a community list downloaded from this repo. Nothing ever leaves the phone.
+- Design (the why and the decisions): `docs/superpowers/specs/2026-11-29-sms-spam-filter-design.md`
+- Plan (the tasks): `docs/superpowers/plans/2026-11-29-spamless.md`
+- Machine-specific paths (SDK, emulator): `CLAUDE.local.md` (not committed)
+
+## One task per session
+
+1. **Read** this file, then the spec, then **only the first unchecked task** in the plan, plus the
+   Global Constraints and Review Focus. Do that one task, nothing more.
+2. **Build it** with these skills, each at its stage:
+
+   | Stage | Skill |
+   |---|---|
+   | Running the task | `superpowers:executing-plans` (for this one task only) |
+   | Writing any logic | `superpowers:test-driven-development`: failing test first, then the code |
+   | A failure you don't understand | `superpowers:systematic-debugging`, before changing code |
+   | Screens and the logo | `ui-ux-pro-max:ui-ux-pro-max`, `ui-ux-pro-max:brand`, `design:accessibility-review` |
+   | Any text users read (UI, README) | `design:ux-copy`, `marketing-skills:copy-editing` |
+   | Network or regex-safety code | `security-review` |
+   | Before saying "done" | `superpowers:verification-before-completion`: run the task's commands and read the output |
+
+3. **Review:** dispatch a **fresh** review agent with the prompt below. It must not be the session that
+   wrote the code. For tasks with error handling (time limits, fetch, the listener), also dispatch a
+   `pr-review-toolkit:silent-failure-hunter` agent. Run `ponytail:ponytail-review` on the diff. Fix the
+   must-fix findings, rerun the tests, and note in the commit why any finding was rejected.
+4. **Record:**
+   - Add the lessons that a future session could repeat as a mistake to **Lessons** below: one line
+     each, dated, with the task number.
+   - Tick the task's checkboxes in the plan.
+   - If a decision changed, update the spec.
+5. **Commit and push** (see Git). Then tell the owner what was done, what they need to test on a phone
+   (if anything), and the next task.
+
+### Review agent prompt
+
+```
+You are reviewing Task <N> of the Spamless SMS plan. You did not write this code; be skeptical.
+Read CLAUDE.md, the spec (docs/superpowers/specs/2026-11-29-sms-spam-filter-design.md), the Task <N>
+section and the Global Constraints of the plan (docs/superpowers/plans/2026-11-29-spamless.md), and the
+diff: `git diff <base-commit>..HEAD`.
+Report findings on:
+1. Completeness: is everything Task <N> asks for there, with the exact names, values and limits?
+2. Tests: would each test fail if the logic broke? Was any test, vector or limit weakened to pass?
+3. Decisions: are the choices and their reasons sound and consistent with the spec? Flag decisions
+   made that are not written down in the spec or plan.
+4. Simplicity: what could be deleted, or done with less code or no dependency?
+5. Safety: fail-open on every error, no network except the user-tapped Update, no message content
+   stored, release APK size.
+Format: one line per finding: [must-fix|should-fix|note] file:line: what, and why.
+Say "no findings" if there are none.
+```
+
+## Rules
+
+- **Keep it simple:**
+  - no dependencies the plan doesn't list;
+  - no abstractions with one user;
+  - smallest working change;
+  - mark a deliberate shortcut with a `ponytail:` comment that names its limit.
+- **Tests:**
+  - one small test for each piece of non-trivial logic, written before the code;
+  - pure logic goes in JVM / `swift test` tests; Android-specific code goes in instrumented tests;
+  - never weaken a test, a vector or a limit to make it pass; fix the code or the rules instead.
+- **Fail open:** any error, timeout or unreadable input means the message is **allowed**.
+- **Privacy:** the only network request is the user-tapped Update (HTTPS). Never store, log or print
+  message content. Android stores only a count.
+- **Small app:** zero runtime dependencies; release APK ≤ 1 MB (CI checks it); R8 on.
+- **UI:**
+  - Android uses its built-in Material theme and widgets (`Theme.DeviceDefault`), not Material
+    Components or Compose, because those cost more than 1 MB;
+  - iOS uses SwiftUI;
+  - text goes in resources, in plain English.
+- **Docs:** `README.md` is for non-technical phone users: what it does, how it works, how to install.
+  Anything technical goes in `docs/`.
+- **Git:**
+  - commits are authored by the owner's git identity. **Never** add `Co-Authored-By`, session links or
+    any Claude attribution;
+  - keep "Claude" out of pushed files, except this file;
+  - ask the owner before pushing a tag or creating a release.
+
+## Commands
+
+- Android (run in `android/`):
+  - JVM tests: `./gradlew testDebugUnitTest`
+  - debug APK: `./gradlew assembleDebug`
+  - instrumented tests (emulator or phone connected): `./gradlew connectedDebugAndroidTest`
+- iOS: no Mac here. `swift test --package-path ios/Matcher` and the Xcode build run on the macOS CI
+  runner. Push, then `gh run watch`.
+- CI: `gh run list`, `gh run watch`, `gh run view --log-failed`.
+
+## Lessons
+
+- 2026-11-29 (planning): JDK 21 makes `(a+)+b` and `(\w+\s?)+$` fast, but `a*a*a*a*b` on 250 `a`s
+  takes > 3 s. Use the latter to test slowness detection on the JVM, and re-check on ICU.
+- 2026-11-29 (planning): Android's `java.util.regex` is ICU in native code, so a running match can't be
+  interrupted. The time limit gives up waiting and disables the rule.
+- 2026-11-29 (planning): SideStore/AltStore rewrite App Group IDs with a team suffix. Read the real ID
+  from `embedded.mobileprovision`; never hard-code it.
+- 2026-11-29 (planning): Android 13+ blocks notification access for browser-installed APKs until
+  "Allow restricted settings" is used. Every install guide must mention it.
