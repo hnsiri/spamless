@@ -128,4 +128,6 @@ Say "no findings" if there are none.
   `community.json` left `testDebugUnitTest` UP-TO-DATE (a 1 s "pass" that ran nothing). `build.gradle.kts`
   now declares it with `inputs.dir`. A test that reads a file outside `src/` needs the same.
 - 2026-11-29 (Task 4): the public SMS datasets (UCI 2012, Mendeley 2022) are mostly UK premium-rate spam,
-  so the catch rate on them says little about modern smishing. Judge rules by the false-positive count.
+  so the catch rate on them says little about modern smishing. Their "ham" is personal chat, with no
+  bank, retailer, carrier or clinic texts: 0 dataset false positives still let 15 real-looking messages
+  be blocked. For every block rule, write a near-miss allow vector that a real business would send.
