@@ -99,7 +99,7 @@ what is shared is the pattern file format plus a shared test-vector file rather 
 - **Regex engines differ** (Java regex vs ICU `NSRegularExpression`). Users' own patterns live on one device,
   so this only matters for the community list, and CI covers it by running the shared test vectors on both
   engines.
-- **Who changes the default list (owner, 2026-11-29):** `patterns/community.json` in this repo changes only
+- **Who changes the default lists (owner, 2026-11-29):** the lists in `patterns/` in this repo change only
   by the owner's own commits or by pull requests the owner accepts. CI (lint, slowness, vectors) runs on
   every pull request, so the owner sees a failing check before merging. The app still treats every list
   as untrusted, because the URL is editable and the repo could be compromised.
@@ -144,7 +144,18 @@ Evaluation: if any **allow** rule matches, allow. Otherwise, if any **block** ru
 allow. User rules and community rules are evaluated together. The community list can be switched off as a
 whole.
 
-Community file `patterns/community.json`, parsed with the built-in JSON parsers (`org.json`, `JSONDecoder`):
+**Languages (owner, 2026-11-29).** There is one community file per language, `patterns/<lang>.json`
+(ISO 639-1: `en`, `fa`), each with its own vectors in `patterns/<lang>.tests.json`.
+- The user ticks the languages to use, and can tick several. On first run the phone's language is
+  ticked if a list exists for it, and English otherwise (builder's call).
+- Update downloads `<base URL><lang>.json` for each ticked language. Each list is validated on its own,
+  and one that fails keeps its previous copy and shows its error.
+- The ticked lists and the user's rules are evaluated together. No ticked language means the community
+  lists are off.
+- CI runs every language's vectors against its own list and against all lists together, so ticking
+  several can't block a message that one language allows.
+
+Each file is parsed with the built-in JSON parsers (`org.json`, `JSONDecoder`):
 
 ```json
 {
@@ -156,9 +167,9 @@ Community file `patterns/community.json`, parsed with the built-in JSON parsers 
 }
 ```
 
-User rules are stored in the same shape. Test vectors live in `patterns/tests.json`: a list of
+User rules are stored in the same shape. Test vectors live in `patterns/<lang>.tests.json`: a list of
 `{ "sender", "body", "expect": "block" | "allow" }`. Both platforms' unit tests run every vector against
-`community.json`.
+its own list and against all lists together.
 
 ## The apps
 
@@ -187,8 +198,8 @@ One screen, top to bottom:
    is being watched.
 2. **"Blocked: N"**, with Reset.
 3. **My rules:** a list with delete, plus an add row (pattern, block/allow, sender/body).
-4. **Community list:** an on/off toggle, the URL (editable, defaults to this repo's raw file), an Update
-   button, and "N rules · updated <date>".
+4. **Community lists:** a checkbox per language (English, Persian), the base URL (editable, defaults to
+   this repo's raw `patterns/` folder), an Update button, and "N rules · updated <date>" per language.
 
 **Share to make a rule (decided 2026-11-29):** when spam gets through, the user long-presses it in their
 messaging app, taps Share and picks Spamless.
@@ -221,8 +232,8 @@ messaging app, taps Share and picks Spamless.
 ```
 android/                 Gradle project
 ios/                     project.yml, App/, FilterExtension/, Matcher/ (Swift package)
-patterns/community.json  community list (served via raw.githubusercontent.com)
-patterns/tests.json      shared test vectors
+patterns/<lang>.json     community list per language, en and fa (served via raw.githubusercontent.com)
+patterns/<lang>.tests.json  shared test vectors per language
 brand/                   logo.svg (master), logo-mono.svg
 .github/workflows/       CI
 README.md                for non-technical users: what it does, how it works, how to install (with screenshots)
@@ -236,7 +247,7 @@ CLAUDE.md                working rules, one-task-per-session workflow, lessons f
 **On push and PR:**
 - Android unit tests on Linux.
 - Swift matcher tests on a macOS runner.
-- Both validate `community.json`: it parses, the limits hold, every pattern compiles, no pattern is slow,
+- Both validate every `patterns/<lang>.json`: it parses, the limits hold, every pattern compiles, no pattern is slow,
   and every test vector passes.
 
 **On tag `v*`:**
@@ -283,10 +294,12 @@ country.
 
 ## Seed pattern list
 
-The implementer writes the first `community.json` (≈20–40 conservative rules) and `tests.json`. The test vectors
-include OTP, bank, delivery and contact-style messages that must stay **allow**. The seed list is in
-English (my call: the app is for every country). Other languages come from community pull requests to the
-same file, with test vectors required for each new rule.
+The implementer writes the first `en.json` (≈20–40 conservative rules) and `en.tests.json`. The test vectors
+include OTP, bank, delivery and contact-style messages that must stay **allow**.
+- **Persian (`fa`)** is the second language (owner, 2026-11-29). No public Persian SMS spam dataset with a
+  license that allows this use was found, so `fa.json` waits for real examples the owner collects.
+- Other languages come from community pull requests, one new file per language, with test vectors
+  required for each new rule.
 
 **Informed by public datasets (decided 2026-11-29).** Before writing rules, the implementer studies public
 SMS spam and smishing datasets whose license allows this use, to find the phrasing spammers actually use.
@@ -313,5 +326,6 @@ This happens on the developer's machine, never on the phone.
 - Android application ID / iOS bundle ID: `io.github.hnsiri.spamless`.
   - iOS extension: `io.github.hnsiri.spamless.filter`.
   - App Group: `group.io.github.hnsiri.spamless`.
-- Default community list URL: `https://raw.githubusercontent.com/hnsiri/spamless/main/patterns/community.json`.
+- Default community list base URL: `https://raw.githubusercontent.com/hnsiri/spamless/main/patterns/`, plus
+  `<lang>.json`.
 - License: MIT.

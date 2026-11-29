@@ -17,17 +17,29 @@ import java.util.regex.Pattern
 class CommunityVectorsDeviceTest {
     private fun asset(name: String) =
         InstrumentationRegistry.getInstrumentation().context.assets.open(name).bufferedReader().use { it.readText() }
-    private val rules by lazy { Rules.parseList(asset("community.json")) }
-    private val vectors by lazy { JSONArray(asset("tests.json")) }
+    // One list per language: <lang>.json with its vectors in <lang>.tests.json, as in the JVM test.
+    private val langs by lazy {
+        InstrumentationRegistry.getInstrumentation().context.assets.list("")!!.filter { Regex("[a-z]{2}\\.json").matches(it) }.map { it.take(2) }.sorted()
+    }
+    private fun rules(lang: String) = Rules.parseList(asset("$lang.json"))
+    private val allRules by lazy { langs.flatMap { rules(it) } }
     private val candidates = listOf("a*a*a*a*b", "(a+)+b")
 
-    @Test fun noPatternIsSlow() = rules.forEach { assertFalse(it.pattern, SafeFilter.isTooSlow(it.pattern)) }
+    @Test fun languages() = assertTrue(langs.toString(), "en" in langs)
 
+    @Test fun noPatternIsSlow() = allRules.forEach { assertFalse(it.pattern, SafeFilter.isTooSlow(it.pattern)) }
+
+    // Each language's vectors pass with its own list, and with every list at once.
     @Test fun everyVectorPasses() {
-        val c = CompiledRules(rules)
-        for (i in 0 until vectors.length()) {
-            val v = vectors.getJSONObject(i)
-            assertEquals(v.toString(), Verdict.valueOf(v.getString("expect").uppercase()), evaluate(c, v.getString("sender"), v.getString("body")))
+        val all = CompiledRules(allRules)
+        for (l in langs) {
+            val own = CompiledRules(rules(l)); val vectors = JSONArray(asset("$l.tests.json"))
+            for (i in 0 until vectors.length()) {
+                val v = vectors.getJSONObject(i)
+                val expect = Verdict.valueOf(v.getString("expect").uppercase())
+                assertEquals("$l $v", expect, evaluate(own, v.getString("sender"), v.getString("body")))
+                assertEquals("$l, all lists: $v", expect, evaluate(all, v.getString("sender"), v.getString("body")))
+            }
         }
     }
 

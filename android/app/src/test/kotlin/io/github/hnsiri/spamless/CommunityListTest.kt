@@ -84,9 +84,12 @@ fun lint(pattern: String): String? {
 }
 
 class CommunityListTest {
-    private val root = File("../..")
-    private val rules by lazy { Rules.parseList(File(root, "patterns/community.json").readText()) }
-    private val vectors by lazy { JSONArray(File(root, "patterns/tests.json").readText()) }
+    // One list per language: patterns/<lang>.json, with its vectors in patterns/<lang>.tests.json.
+    private val dir = File("../../patterns")
+    private val langs by lazy { dir.list()!!.filter { Regex("[a-z]{2}\\.json").matches(it) }.map { it.take(2) }.sorted() }
+    private fun rules(lang: String) = Rules.parseList(File(dir, "$lang.json").readText())
+    private fun vectors(lang: String) = JSONArray(File(dir, "$lang.tests.json").readText()).let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+    private val allRules by lazy { langs.flatMap { rules(it) } }
 
     @Test fun lintRejectsDangerous() = listOf("(a+)+b", "(a|b)*c", "(\\w+\\s?)+$", "(a)\\1", "(?=x)y", "a*b*c*d*").forEach { assertNotNull(it, lint(it)) }
     @Test fun lintAcceptsSafe() = listOf("you (have )?won .{0,40}(prize|gift)", "(ab|cd){2}", "[(+*]", "\\(a+\\)+", "\\bG-\\d{4,8}\\b").forEach { assertNull(it, lint(it)) }
@@ -94,21 +97,29 @@ class CommunityListTest {
     @Test fun lintRejectsEvasions() = listOf("(a|b){2,}", "(a+){1,5}b", "((a+))+b", "(?<=x)y", "\\k<n>",
         "(a|a[a[b](])+b", "(a|aa[a[b])(])+b", "(a|aa\\Q(\\E)+b", "(?x)(a +) +b", "(a|a){25}b", "(\\w+\\s?){12}$", "(a+){1}{2,}b", "\\\\(?=x)y", "(a|aa[](])+b", "(a|aa[^](])+b").forEach { assertNotNull(it, lint(it)) }
     @Test fun lintAcceptsOptionalGroup() = listOf("(a|b){0,1}", "(?:ab|cd)?").forEach { assertNull(it, lint(it)) }
-    // Every block rule is pinned by a vector, so breaking one fails a test.
-    @Test fun everyBlockRuleHasAVector() {
-        val bodies = (0 until vectors.length()).map { vectors.getJSONObject(it) }.filter { it.getString("expect") == "block" }.map { it.getString("body") }
-        rules.filter { it.action == Action.BLOCK }.forEach { r ->
+    @Test fun languages() = assertTrue(langs.toString(), "en" in langs)
+    @Test fun seedListSize() = langs.forEach { assertTrue(it, rules(it).size in 20..Rules.MAX_RULES) }
+    @Test fun everyPatternPassesLint() = allRules.forEach { assertNull(it.pattern, lint(it.pattern)) }
+    @Test fun noPatternIsSlow() = allRules.forEach { assertFalse(it.pattern, SafeFilter.isTooSlow(it.pattern)) }
+    @Test fun vectorsCoverBothOutcomes() = langs.forEach { l ->
+        val expects = vectors(l).map { it.getString("expect") }
+        assertTrue(l, expects.count { it == "block" } >= 10 && expects.count { it == "allow" } >= 10)
+    }
+    // Each language's vectors pass with its own list, and with every list at once (a user can tick several).
+    @Test fun everyVectorPasses() {
+        val all = CompiledRules(allRules)
+        langs.forEach { l -> val own = CompiledRules(rules(l)); vectors(l).forEach { v ->
+            val expect = Verdict.valueOf(v.getString("expect").uppercase())
+            assertEquals("$l $v", expect, evaluate(own, v.optString("sender", null), v.getString("body")))
+            assertEquals("$l, all lists: $v", expect, evaluate(all, v.optString("sender", null), v.getString("body")))
+        } }
+    }
+    // Every block rule is pinned by a vector in its own language, so breaking one fails a test.
+    @Test fun everyBlockRuleHasAVector() = langs.forEach { l ->
+        val bodies = vectors(l).filter { it.getString("expect") == "block" }.map { it.getString("body") }
+        rules(l).filter { it.action == Action.BLOCK }.forEach { r ->
             val p = java.util.regex.Pattern.compile(r.pattern, Rules.FLAGS)
-            assertTrue(r.note ?: r.pattern, bodies.any { p.matcher(it).find() })
+            assertTrue("$l: ${r.note ?: r.pattern}", bodies.any { p.matcher(it).find() })
         }
     }
-    @Test fun seedListSize() = assertTrue(rules.size in 20..Rules.MAX_RULES)
-    @Test fun everyPatternPassesLint() = rules.forEach { assertNull(it.pattern, lint(it.pattern)) }
-    @Test fun noPatternIsSlow() = rules.forEach { assertFalse(it.pattern, SafeFilter.isTooSlow(it.pattern)) }
-    @Test fun vectorsCoverBothOutcomes() {
-        val expects = (0 until vectors.length()).map { vectors.getJSONObject(it).getString("expect") }
-        assertTrue(expects.count { it == "block" } >= 10 && expects.count { it == "allow" } >= 10)
-    }
-    @Test fun everyVectorPasses() { val c = CompiledRules(rules); for (i in 0 until vectors.length()) { val v = vectors.getJSONObject(i)
-        assertEquals(v.toString(), Verdict.valueOf(v.getString("expect").uppercase()), evaluate(c, v.optString("sender", null), v.getString("body"))) } }
 }

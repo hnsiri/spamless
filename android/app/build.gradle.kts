@@ -19,7 +19,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // The device test reads community.json and tests.json as assets.
+    // The device test reads each <lang>.json and <lang>.tests.json as assets.
     sourceSets["androidTest"].assets.srcDir("../../patterns")
 
     buildTypes {
