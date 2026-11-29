@@ -1,0 +1,268 @@
+# Spamless: SMS Spam Filter Design
+
+Date: 2026-11-29. Status: approved by owner 2026-11-29.
+
+## Intent
+
+A private SMS spam filter for Android and iOS. The user writes their own patterns and can pull a community
+pattern list from a URL (by default, a file in this project's public GitHub repo). Nothing about the user's
+messages ever leaves the phone. The only network use is downloading the pattern list, and only when the user
+taps "Update". The app is very lightweight with a minimal UI. It never stores spam messages. On Android it
+counts them.
+
+The owner has no budget and no Mac. Everything must build and ship for free from a public GitHub repo with
+GitHub Actions.
+
+## Goals
+
+- **Android:** hide notifications for spam that arrives in the user's existing messaging app, and count how
+  many were hidden.
+- **iOS:** move spam from unknown senders to the Messages "Junk" folder, using the same patterns.
+- **Patterns:** user-defined rules plus a community list fetched from a URL (default: this repo), both usable
+  fully offline after the fetch.
+- **CI/CD:** GitHub Actions runs tests on every push and PR. On a version tag it builds a signed Android APK
+  and an unsigned iOS IPA and attaches both to a GitHub Release.
+
+## Non-goals
+
+- Replacing the user's messaging app or becoming the default SMS app.
+- Storing, logging or showing blocked messages. There is no history, only a count.
+- Accounts, cloud sync, analytics, crash reporting, ads, background update checks.
+- App Store / Play Store publishing (for now). Call blocking. ML or "smart" detection.
+
+## Anti-goals (failure even if it "works")
+
+- Any network request other than the user-tapped pattern download.
+- Hiding one-time codes, bank alerts or messages from contacts because of a bad pattern. **The filter must
+  fail open:** any doubt, error, timeout or unreadable content means allow.
+- Deleting anything. Android only dismisses the notification and the message stays in the messaging app.
+  iOS only moves it to Junk.
+- An app that hangs, drains battery, or grows heavy with libraries.
+
+## Approaches considered
+
+**Android**
+1. Become the default SMS app (e.g. fork Fossify Messages). Real blocking, but a full messenger to build and
+   maintain, and users lose RCS. **Rejected:** too heavy.
+2. Read SMS via `RECEIVE_SMS`, have the user mute their messaging app, and re-post notifications for clean
+   messages. **Rejected:** RCS messages would get no notification at all, it needs a Play-restricted
+   permission, and it loses reply actions.
+3. **Chosen:** `NotificationListenerService`. With "notification access" granted, the app dismisses
+   notifications from the default SMS app whose content matches a block pattern. It needs no SMS permission,
+   covers RCS, keeps the messaging app's normal notifications and reply actions, and is the smallest app.
+   Known cost: spam may flash or blip briefly before it is dismissed (to be measured on a device).
+
+**iOS:** there is one way to do this: a Message Filter Extension (IdentityLookup).
+
+**Cross-platform framework vs native:** both platform hooks must be native (an Android service and an iOS app
+extension), so Flutter/React Native would only cover the settings screens. **Chosen:** native on both, and
+what is shared is the pattern file format plus a shared test-vector file rather than code.
+
+## Constraints and platform facts
+
+**Android**
+- The listener only sees what the notification exposes: the sender (contact name, number or alphanumeric
+  sender ID) and the message text.
+- Android 15+ redacts one-time-code notifications for third-party listeners. These are treated as allow,
+  which also protects OTPs from bad patterns.
+- **Contacts are never filtered**, without `READ_CONTACTS`. Messaging apps attach a contacts URI
+  (`content://com.android.contacts/…`) to the `MessagingStyle` Person of a saved sender, so Do Not Disturb
+  can recognise them, and the listener skips those messages. This is verified on the owner's phone. If a
+  messaging app doesn't set it, allow rules cover the exception, and nothing is ever deleted.
+- Some OEM battery savers kill listeners. Document this in the README; don't engineer around it.
+- **Restricted settings (Android 13+):** an APK installed from a browser or file manager can't be given
+  notification access until the user opens Settings → Apps → Spamless → ⋮ → "Allow restricted settings".
+  The README and the in-app status hint say so.
+
+**iOS**
+- The extension only runs for SMS/MMS from **unknown senders**. It never sees iMessage or contacts.
+- The extension is sandboxed: it can **read** the App Group shared container but **cannot write anything**,
+  so **iOS has no counter**.
+- The user must enable the filter in Settings (Messages → Unknown & Spam / Text Message Filter; the path
+  varies by iOS version). The app shows these steps.
+- Developers report flaky behaviour on iOS 26: once a thread is marked Junk it can stay there. Accept this;
+  it's Apple's behaviour.
+- **No paid Apple account.** CI produces an unsigned IPA. Users install it with SideStore (set up from
+  Linux/Windows/Mac using iloader) and their own free Apple ID. The app expires every 7 days and SideStore
+  refreshes it on the phone. A free Apple ID allows 3 active app IDs: SideStore, this app and its extension
+  use all 3.
+- **Risk to test first:** that SideStore re-signing with a free account keeps the App Group working between
+  the app and the extension. If it fails, the fallback is to ship the community list inside the IPA (so it
+  only updates with new releases), and user-defined rules would not work on iOS.
+
+**Both**
+- **Regex engines differ** (Java regex vs ICU `NSRegularExpression`). Users' own patterns live on one device,
+  so this only matters for the community list, and CI covers it by running the shared test vectors on both
+  engines.
+- **Fetched lists are untrusted input.** Limits: download ≤ 256 KB, ≤ 1000 rules, each pattern ≤ 300 chars.
+  Patterns that match the empty string (e.g. `""`, `.*`, `a*`) are rejected, because they would block
+  every message.
+  A list is accepted only if the whole file parses and every pattern compiles and passes the slowness check;
+  otherwise the previous list is kept and an error is shown. HTTPS only.
+- **Slow regexes (catastrophic backtracking).** Android's `java.util.regex` runs in native ICU on a copy of
+  the input, so a match there can't be interrupted. iOS `NSRegularExpression` is also ICU. Defence in
+  layers (builder check finding, my call):
+  1. **CI only, community list:** a static check rejects nested quantifiers (a quantified group that
+     contains a quantifier or `|`), backreferences, lookarounds, and more than 3 unbounded quantifiers
+     (`*`, `+`, `{n,}`). Authors write `.{0,40}` rather than `.*`. One implementation, in the Android
+     unit tests.
+  2. **On the device, when a pattern is added or a list imported:** each pattern is run against stress
+     strings on the device's own engine with a time limit, and slow ones are rejected with a message.
+  3. **At filter time:** the body is truncated to 2000 chars.
+     - Android runs the whole evaluation on a worker thread and waits ≤ 500 ms. The worker records which
+       rule it is on. On timeout it allows the message and disables that rule. The orphaned native match can't be killed and runs to completion on bounded
+       input (`ponytail:` comment, accepted; layers 1–2 make it rare).
+     - iOS uses `enumerateMatches` with `.reportProgress` and sets `stop` past the deadline, then allows.
+       The extension can't write, so it can't disable the rule.
+- **Engine parity:** JVM unit tests run OpenJDK regex, not Android's ICU. CI should also run the test
+  vectors on an Android emulator (free on public-repo Linux runners). The macOS Swift tests exercise ICU
+  on the iOS side.
+- Upgrade path, not built now: signed pattern lists, if the "repo hijacked" risk ever matters.
+
+## Pattern model (decided)
+
+A rule has:
+- `action`: `block` | `allow`
+- `field`: `sender` | `body`
+- `pattern`: a regex, always matched case-insensitive and Unicode, as a "find anywhere" search
+- an optional `note`
+
+Evaluation: if any **allow** rule matches, allow. Otherwise, if any **block** rule matches, block. Otherwise
+allow. User rules and community rules are evaluated together. The community list can be switched off as a
+whole.
+
+Community file `patterns/community.json`, parsed with the built-in JSON parsers (`org.json`, `JSONDecoder`):
+
+```json
+{
+  "version": 1,
+  "rules": [
+    { "action": "block", "field": "body", "pattern": "you (have )?won .{0,40}(prize|gift)", "note": "prize scam" },
+    { "action": "allow", "field": "body", "pattern": "\\b(otp|verification code)\\b" }
+  ]
+}
+```
+
+User rules are stored in the same shape. Test vectors live in `patterns/tests.json`: a list of
+`{ "sender", "body", "expect": "block" | "allow" }`. Both platforms' unit tests run every vector against
+`community.json`.
+
+## The apps
+
+**Android:** Kotlin, **no third-party libraries** (no AndroidX), framework views and theme, R8 on.
+- minSdk 28 (Android 9): it has `MessagingStyle` `Person` and `isNotificationListenerAccessGranted`.
+- Permissions: only `INTERNET`, plus the listener service's `BIND_NOTIFICATION_LISTENER_SERVICE`.
+- It watches only the package from `Telephony.Sms.getDefaultSmsPackage()`.
+- For each posted notification from that package:
+  - extract the latest message (MessagingStyle `EXTRA_MESSAGES` last entry, falling back to
+    `EXTRA_TITLE` / `EXTRA_TEXT` / `EXTRA_BIG_TEXT`);
+  - skip group summaries and redacted content;
+  - on block, `cancelNotification(key)` and increment the counter.
+- Storage: `SharedPreferences` (user rules JSON, community file and date, URL, toggle, count).
+- Network: `HttpURLConnection`.
+
+One screen, top to bottom:
+1. **Status:** whether notification access is granted (with a button to grant it), and which messaging app
+   is being watched.
+2. **"Blocked: N"**, with Reset.
+3. **My rules:** a list with delete, plus an add row (pattern, block/allow, sender/body).
+4. **Community list:** an on/off toggle, the URL (editable, defaults to this repo's raw file), an Update
+   button, and "N rules · updated <date>".
+
+**iOS:** Swift, SwiftUI, iOS 16+, no third-party libraries.
+- Two targets: the app and the Message Filter Extension. Shared matcher code is a local Swift package used by
+  both.
+- The extension reads rules from App Group `UserDefaults`, returns `.junk` on block and `.allow` otherwise,
+  with no network deferral and no Associated Domains.
+- SideStore/AltStore **rewrite App Group IDs** by adding a team suffix, so neither target hard-codes the
+  ID. Each reads its real group from its own `embedded.mobileprovision` (the `Entitlements` →
+  `com.apple.security.application-groups` entry starting with `group.io.github.hnsiri.spamless`), falling
+  back to `group.io.github.hnsiri.spamless`. If no group container is available, the extension has no
+  rules and allows everything, and the app shows a warning.
+- The app has the same screen as Android minus the counter, plus a "How to enable" section.
+- The Xcode project is generated from `ios/project.yml` with XcodeGen, so no Mac is needed to maintain it.
+
+## Repo layout
+
+```
+android/                 Gradle project
+ios/                     project.yml, App/, FilterExtension/, Matcher/ (Swift package)
+patterns/community.json  community list (served via raw.githubusercontent.com)
+patterns/tests.json      shared test vectors
+.github/workflows/       CI
+README.md                install guides (Android APK; iOS via SideStore + iloader), limits above
+```
+
+## CI/CD (GitHub Actions, public repo = free)
+
+**On push and PR:**
+- Android unit tests on Linux.
+- Swift matcher tests on a macOS runner.
+- Both validate `community.json`: it parses, the limits hold, every pattern compiles, no pattern is slow,
+  and every test vector passes.
+
+**On tag `v*`:**
+- Build a release APK signed with a keystore stored in GitHub secrets.
+- Build an unsigned IPA (`xcodebuild archive` with `CODE_SIGNING_ALLOWED=NO`). Then fake-sign the app
+  and the extension with `ldid -S<entitlements>`, so SideStore sees the App Group entitlement it must
+  register, and zip `Payload/`.
+- Create a GitHub Release with both files.
+
+**The owner must back up the Android keystore.** Losing it means existing installs can't be updated.
+
+## Android distribution and developer verification
+
+Since 30 September 2026, certified Android devices in Brazil, Indonesia, Singapore and Thailand only install
+apps from Google-verified developers. A global rollout is planned. Unverified apps still install through:
+- **"Advanced flow":** a one-time setting with a 24-hour wait and warnings, which can be enabled for 7 days
+  or indefinitely;
+- **ADB.**
+
+Because registration ties the application ID to the signing key, both are fixed **before the first build
+anyone installs**, so the owner can register later without breaking updates. The README covers advanced
+flow and ADB. **Owner's decision: start unregistered.** The app is open source for users in every
+country.
+
+## Testing and order of work
+
+- The owner tests on their own phones; the implementer can't run SideStore or a physical device.
+- Test devices: the owner's Android 14 phone and their iPhone. Android 14 does **not** redact OTP
+  notifications (that is Android 15+), so OTP safety on the test phone relies entirely on allow rules and
+  conservative block rules. The test vectors must cover this.
+- Order (owner's decision: **Android first, iOS tested only after Android works on the phone**):
+  1. Repo + CI skeleton, with the repo **public from day one** (the macOS runner is the only place iOS
+     compiles, and private repos would burn the minutes quota).
+  2. Shared pattern format, matcher and vectors.
+  3. Android app. The owner tests it on the Android 14 phone until it passes.
+  4. iOS app and extension, coded in full. CI keeps it compiling and its unit tests green. There is no
+     device testing before step 3 passes.
+  5. iOS device test via SideStore: confirm that (a) the extension runs and (b) it sees the app's rules
+     through the App Group.
+- If (a) fails, iOS is deferred and Android ships alone. If (b) fails, use the bundled-list fallback
+  above.
+- Android pass bar: spam from an unknown number never stays visible in the notification shade, and an OTP
+  and a contact's message are never dismissed.
+
+## Seed pattern list
+
+The implementer writes the first `community.json` (≈20–40 conservative rules) and `tests.json`. The test vectors
+include OTP, bank, delivery and contact-style messages that must stay **allow**. The seed list is in
+English (my call: the app is for every country). Other languages come from community pull requests to the
+same file, with test vectors required for each new rule.
+
+## Left to the builder
+
+- Exact screen layout and wording, and the stress string used for the slowness check.
+- Whether CI is one workflow or several.
+- Extraction details for oddly shaped notifications.
+- Exact iOS Settings instructions per iOS version.
+
+## Identity (decided)
+
+- App name: **Spamless**.
+- Repo: https://github.com/hnsiri/spamless (public).
+- Android application ID / iOS bundle ID: `io.github.hnsiri.spamless`.
+  - iOS extension: `io.github.hnsiri.spamless.filter`.
+  - App Group: `group.io.github.hnsiri.spamless`.
+- Default community list URL: `https://raw.githubusercontent.com/hnsiri/spamless/main/patterns/community.json`.
+- License: MIT.
