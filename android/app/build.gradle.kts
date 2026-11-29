@@ -16,7 +16,11 @@ android {
         targetSdk = 37
         versionName = ver
         versionCode = maj * 10000 + min * 100 + pat
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    // The device test reads community.json and tests.json as assets.
+    sourceSets["androidTest"].assets.srcDir("../../patterns")
 
     buildTypes {
         release {
@@ -32,7 +36,12 @@ android {
     }
 }
 
+// JVM tests read ../../patterns; declare it so an edited list re-runs them.
+tasks.withType<Test>().configureEach { inputs.dir("../../patterns") }
+
 dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }

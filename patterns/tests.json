@@ -1,0 +1,23 @@
+[
+  { "sender": "Google", "body": "G-482913 is your Google verification code.", "expect": "allow" },
+  { "sender": "32665", "body": "Your verification code is 482913. Do not share it with anyone.", "expect": "allow" },
+  { "sender": "AMAZON", "body": "123456 is your Amazon OTP. Do not share it with anyone.", "expect": "allow" },
+  { "sender": "CHASE", "body": "Chase: A $52.10 purchase was made on your card ending 4421. Not you? Call the number on the back of your card.", "expect": "allow" },
+  { "sender": "+15551234567", "body": "Hey, did you win the game last night? Call me when you're free", "expect": "allow" },
+  { "sender": "Mom", "body": "Congratulations on the new job!! Dinner on Sunday?", "expect": "allow" },
+  { "sender": "UPS", "body": "Your package was delivered at 2:14 PM. Track at ups.com", "expect": "allow" },
+  { "sender": "Dentist", "body": "Reminder: your appointment is tomorrow at 10:00. Reply C to confirm.", "expect": "allow" },
+  { "sender": "BANK", "body": "Your one-time passcode is 771204. It expires in 10 minutes. You won a prize? Never share this code.", "expect": "allow" },
+  { "sender": "+15559876543", "body": "Your login code: 5521", "expect": "allow" },
+
+  { "sender": "+15550001111", "body": "Congratulations! You have won a $1000 Walmart gift card. Claim now: http://bit.ly/3xYz", "expect": "block" },
+  { "sender": "+15550002222", "body": "USPS: Your package is on hold due to an unpaid shipping fee. Pay at https://usps-redelivery.top/pay", "expect": "block" },
+  { "sender": "+15550003333", "body": "Your bank account has been suspended. Verify your identity now at http://secure-login-verify.xyz", "expect": "block" },
+  { "sender": "+15550004444", "body": "Unpaid toll balance of $4.15. Pay within 24 hours to avoid late fees: https://ezpass-tolls.info", "expect": "block" },
+  { "sender": "+15550005555", "body": "You've been approved for a $5,000 loan! No credit check. Reply YES to claim.", "expect": "block" },
+  { "sender": "+15550006666", "body": "Hi, I'm a recruiter. Earn $500/day working from home. Message me on WhatsApp +1 555 000 6666", "expect": "block" },
+  { "sender": "+15550007777", "body": "Your Netflix subscription has expired. Update your payment details at http://netflix-billing.help", "expect": "block" },
+  { "sender": "+15550008888", "body": "Invest in Bitcoin today and double your money in 7 days! Guaranteed returns.", "expect": "block" },
+  { "sender": "+15550009999", "body": "FINAL NOTICE: Your Apple ID will be locked. Confirm your details: https://appleid-verify.support", "expect": "block" },
+  { "sender": "+15550001234", "body": "You have (1) unclaimed reward. Click here to claim: tinyurl.com/claim-now", "expect": "block" }
+]

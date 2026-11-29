@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "rules": [
+    { "action": "allow", "field": "body", "pattern": "\\botp\\b", "note": "one-time code" },
+    { "action": "allow", "field": "body", "pattern": "\\bone[- ]?time (pass ?code|password|pin|code)\\b", "note": "one-time code" },
+    { "action": "allow", "field": "body", "pattern": "\\b(verification|security|login|log-in|sign-?in|confirmation|authentication|access) code\\b", "note": "one-time code" },
+    { "action": "allow", "field": "body", "pattern": "\\bpass ?code\\b", "note": "one-time code" },
+    { "action": "allow", "field": "body", "pattern": "\\bG-\\d{4,8}\\b", "note": "Google code" },
+
+    { "action": "block", "field": "body", "pattern": "\\b((you|u) (have|'ve|has) (won|been (selected|chosen|awarded))|you've (won|been (selected|chosen|awarded))|(you|u) (are|r) (selected|chosen|awarded))\\b.{0,60}(\\b(prize|gift ?card|reward|cash|voucher|bonus|iphone)|[$£€] ?\\d)", "note": "prize: you have won + prize or money" },
+    { "action": "block", "field": "body", "pattern": "\\b(winner|congratulations)\\b.{0,60}\\b(claim|redeem|collect)\\b.{0,60}\\b(prize|gift|reward|cash|now|code)\\b", "note": "prize: winner + claim" },
+    { "action": "block", "field": "body", "pattern": "\\bprize\\b.{0,60}\\b(guaranteed|claim code|to claim)\\b", "note": "prize: prize + claim" },
+    { "action": "block", "field": "body", "pattern": "\\b(lottery|lotto|sweepstakes?|lucky draw)\\b.{0,60}\\b(won|winner|selected|claim)\\b", "note": "lottery: lottery + won" },
+    { "action": "block", "field": "body", "pattern": "\\bawarded\\b.{0,60}(\\b(prize|bonus|cash)\\b|[$£€] ?\\d).{0,60}\\b(call|claim|txt|text)\\b", "note": "prize: awarded money + call" },
+    { "action": "block", "field": "body", "pattern": "\\bselected to (receive|win)\\b.{0,60}(\\b(prize|reward|cash|voucher|gift ?card)|[$£€] ?\\d)", "note": "prize: selected to receive + prize or money" },
+    { "action": "block", "field": "body", "pattern": "\\b(2nd|second|final|last) attempt to (contact|reach) (you|u)\\b", "note": "prize: final attempt to contact you" },
+    { "action": "block", "field": "body", "pattern": "\\bfree entry\\b.{0,60}\\b(win|draw|comp|competition|prize)\\b", "note": "prize: free entry + win" },
+
+    { "action": "block", "field": "body", "pattern": "\\b(package|parcel|shipment|delivery)\\b.{0,60}\\b(unpaid|(shipping|delivery|redelivery|customs) fee|incomplete address|address (is )?incomplete)\\b.{0,60}(https?:|www\\.|\\b[a-z0-9-]+\\.[a-z]{2,10}/)", "note": "parcel: package + fee + link" },
+
+    { "action": "block", "field": "body", "pattern": "\\b(account|card|apple ?id|id|profile|wallet)\\b.{0,60}\\b(suspended|locked|blocked|disabled|deactivated|de-activated|restricted|will be (closed|blocked|locked|suspended))\\b.{0,60}(https?:|www\\.|\\b[a-z0-9-]+\\.[a-z]{2,10}/)", "note": "account: suspended or locked + link" },
+    { "action": "block", "field": "body", "pattern": "\\bunusual (activity|activities|sign-?in|log-?in)\\b.{0,60}\\b(verify|confirm|log ?in|avoid)\\b.{0,60}(https?:|www\\.|\\b[a-z0-9-]+\\.[a-z]{2,10}/)", "note": "account: unusual activity + verify + link" },
+    { "action": "block", "field": "body", "pattern": "\\bkyc\\b.{0,60}\\b(has (been )?(suspended|expired|blocked)|is expired|will (be )?block)", "note": "account: KYC expired or blocked" },
+
+    { "action": "block", "field": "body", "pattern": "(\\b(unpaid|outstanding|overdue)\\b.{0,60}\\btolls?\\b|\\btolls?\\b.{0,60}\\b(unpaid|outstanding|overdue|late fees?)\\b).{0,60}(https?:|www\\.|\\b[a-z0-9-]+\\.[a-z]{2,10}/)", "note": "toll: unpaid toll + link" },
+
+    { "action": "block", "field": "body", "pattern": "\\bloans?\\b.{0,60}\\b(no credit check|bad credit|poor credit|refused|any purpose|reply yes|instant approval)\\b", "note": "loan: loan + no credit check" },
+    { "action": "block", "field": "body", "pattern": "\\b(no credit check|bad credit|instant approval)\\b.{0,60}\\bloans?\\b", "note": "loan: no credit check + loan" },
+
+    { "action": "block", "field": "body", "pattern": "\\b(work(ing)? from home|part[- ]time (job|work)|remote (job|work)|recruit(er|ing|ment)|hiring)\\b.{0,60}(\\b(earn|salary|income|whatsapp|telegram|per day|daily pay)\\b|[$£€] ?\\d)", "note": "job: work from home + pay" },
+    { "action": "block", "field": "body", "pattern": "\\b(earn|make)\\b.{0,20}[$£€] ?\\d[\\d,.]*k? ?(/ ?|per |a |an )(day|daily)\\b.{0,60}\\b(home|remote|part[- ]time|whatsapp|telegram|online)\\b", "note": "job: earn per day + from home" },
+
+    { "action": "block", "field": "body", "pattern": "\\b(subscription|membership)\\b.{0,60}\\b(expired|will expire|is expiring|declined|failed|suspended|cancelled)\\b.{0,60}\\b(update|confirm|renew|verify)\\b.{0,60}(https?:|www\\.|\\b[a-z0-9-]+\\.[a-z]{2,10}/)", "note": "subscription: expired + update + link" },
+    { "action": "block", "field": "body", "pattern": "\\bapple ?id\\b.{0,60}\\b(expire|expires|expired|locked|disabled|suspended)\\b.{0,60}\\b(confirm|verify|update|unlock)\\b", "note": "account: Apple ID expiring + confirm" },
+
+    { "action": "block", "field": "body", "pattern": "\\b(bitcoin|btc|crypto\\w*|forex|invest\\w*|trading)\\b.{0,60}\\b(guaranteed (returns?|profits?|income)|double your (money|investment|bitcoin|crypto)|risk[- ]free|\\d+% (daily|weekly|returns?|profit))", "note": "crypto: invest + guaranteed returns" },
+    { "action": "block", "field": "body", "pattern": "\\b(guaranteed (returns?|profits?)|double your (money|investment))\\b.{0,60}\\b(bitcoin|btc|crypto\\w*|forex|invest\\w*|trading)\\b", "note": "crypto: guaranteed returns + invest" },
+
+    { "action": "block", "field": "body", "pattern": "\\bunclaimed (rewards?|prizes?|gifts?|points|bonus|cashback|funds?|packages?)\\b.{0,60}(\\b(claim|redeem|collect|click)\\b|https?:|www\\.)", "note": "reward: unclaimed + claim" },
+    { "action": "block", "field": "body", "pattern": "\\b(rewards?|prizes?|gift ?cards?|points|cashback|bonus)\\b.{0,60}\\b(bit\\.ly|tinyurl\\.com|cutt\\.ly|is\\.gd|ow\\.ly|shorturl\\.at|rebrand\\.ly|tiny\\.cc|rb\\.gy|t\\.ly)/", "note": "reward: reward + short link" },
+
+    { "action": "block", "field": "body", "pattern": "\\b(tax|hmrc|irs|government|stimulus)\\b.{0,30}\\b(refund|rebate|relief payment)\\b.{0,60}(https?:|www\\.|\\b[a-z0-9-]+\\.[a-z]{2,10}/)", "note": "refund: tax refund + link" }
+  ]
+}

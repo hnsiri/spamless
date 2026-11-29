@@ -99,6 +99,10 @@ what is shared is the pattern file format plus a shared test-vector file rather 
 - **Regex engines differ** (Java regex vs ICU `NSRegularExpression`). Users' own patterns live on one device,
   so this only matters for the community list, and CI covers it by running the shared test vectors on both
   engines.
+- **Who changes the default list (owner, 2026-11-29):** `patterns/community.json` in this repo changes only
+  by the owner's own commits or by pull requests the owner accepts. CI (lint, slowness, vectors) runs on
+  every pull request, so the owner sees a failing check before merging. The app still treats every list
+  as untrusted, because the URL is editable and the repo could be compromised.
 - **Fetched lists are untrusted input.** Limits: download ≤ 256 KB, ≤ 1000 rules, each pattern ≤ 300 chars.
   Patterns that match the empty string (e.g. `""`, `.*`, `a*`) are rejected, because they would block
   every message.

@@ -124,3 +124,8 @@ Say "no findings" if there are none.
   tests. Make slow inputs just over budget (`a*a*a*a*b` on 140 `a`s is ~2 s; on 300 it's ~2 min).
 - 2026-11-29 (Task 3): on timeout, the rule running at that moment isn't always the slow one (cold start,
   many rules). Blame only a rule that alone ran half the budget, or a fast allow rule gets disabled.
+- 2026-11-29 (Task 4): JVM tests read `../../patterns`, which Gradle didn't know about, so editing
+  `community.json` left `testDebugUnitTest` UP-TO-DATE (a 1 s "pass" that ran nothing). `build.gradle.kts`
+  now declares it with `inputs.dir`. A test that reads a file outside `src/` needs the same.
+- 2026-11-29 (Task 4): the public SMS datasets (UCI 2012, Mendeley 2022) are mostly UK premium-rate spam,
+  so the catch rate on them says little about modern smishing. Judge rules by the false-positive count.
