@@ -13,8 +13,8 @@ import java.io.File
  * CI-only static check for community patterns (spec: slow regexes, layer 1). Returns a reason, or null.
  * Rejects lookarounds, backreferences, a repeated group that contains a quantifier or `|`, and more than
  * 3 unbounded quantifiers. ponytail: a scanner, not a parser. What it can't scan reliably is rejected
- * outright: any `(?` group except `(?:` (lookarounds, flags such as `(?x)`, named groups), `\Q`, and a
- * `[` inside a class.
+ * outright: any `(?` group except `(?:` (lookarounds, flags such as `(?x)`, named groups), `\Q`, a `[`
+ * inside a class, and a class that starts with `]` (a literal in Java).
  */
 fun lint(pattern: String): String? {
     if ("\\Q" in pattern || "\\k<" in pattern) return "\\Q or a named backreference"
@@ -68,6 +68,7 @@ fun lint(pattern: String): String? {
             '\\' -> i += 2
             '[' -> {
                 i++
+                if (pattern.startsWith("]", i) || pattern.startsWith("^]", i)) return "a class starting with ]"
                 while (i < pattern.length && pattern[i] != ']') {
                     if (pattern[i] == '[') return "a class inside a class"
                     i += if (pattern[i] == '\\') 2 else 1
@@ -78,6 +79,7 @@ fun lint(pattern: String): String? {
         }
         if (quantifiers().isNotEmpty()) stack.last().hasQuant = true
     }
+    if (stack.size != 1) return "unbalanced parentheses"
     return if (unbounded > 3) "more than 3 unbounded quantifiers (use .{0,60}, not .*)" else null
 }
 
@@ -90,7 +92,7 @@ class CommunityListTest {
     @Test fun lintAcceptsSafe() = listOf("you (have )?won .{0,40}(prize|gift)", "(ab|cd){2}", "[(+*]", "\\(a+\\)+", "\\bG-\\d{4,8}\\b").forEach { assertNull(it, lint(it)) }
     // From review: each branch of the scanner, and ways to hide a group from it.
     @Test fun lintRejectsEvasions() = listOf("(a|b){2,}", "(a+){1,5}b", "((a+))+b", "(?<=x)y", "\\k<n>",
-        "(a|a[a[b](])+b", "(a|aa[a[b])(])+b", "(a|aa\\Q(\\E)+b", "(?x)(a +) +b", "(a|a){25}b", "(\\w+\\s?){12}$", "(a+){1}{2,}b", "\\\\(?=x)y").forEach { assertNotNull(it, lint(it)) }
+        "(a|a[a[b](])+b", "(a|aa[a[b])(])+b", "(a|aa\\Q(\\E)+b", "(?x)(a +) +b", "(a|a){25}b", "(\\w+\\s?){12}$", "(a+){1}{2,}b", "\\\\(?=x)y", "(a|aa[](])+b", "(a|aa[^](])+b").forEach { assertNotNull(it, lint(it)) }
     @Test fun lintAcceptsOptionalGroup() = listOf("(a|b){0,1}", "(?:ab|cd)?").forEach { assertNull(it, lint(it)) }
     // Every block rule is pinned by a vector, so breaking one fails a test.
     @Test fun everyBlockRuleHasAVector() {

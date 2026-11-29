@@ -114,7 +114,9 @@ what is shared is the pattern file format plus a shared test-vector file rather 
   1. **CI only, community list:** a static check rejects nested quantifiers (a quantified group that
      contains a quantifier or `|`), backreferences, lookarounds, and more than 3 unbounded quantifiers
      (`*`, `+`, `{n,}`). Authors write `.{0,40}` rather than `.*`. One implementation, in the Android
-     unit tests.
+     unit tests. It is a scanner, so it also rejects what it can't scan reliably: any `(?` group except
+     `(?:`, `\Q`, a class inside a class, and a class starting with `]`. `{n}` with n ≥ 3 counts as
+     repeating (Task 4 review).
   2. **On the device, when a pattern is added or a list imported:** each pattern is run against stress
      strings on the device's own engine with a time limit, and slow ones are rejected with a message.
   3. **At filter time:** the body is truncated to 2000 chars.
