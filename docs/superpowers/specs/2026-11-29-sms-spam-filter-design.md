@@ -115,7 +115,9 @@ what is shared is the pattern file format plus a shared test-vector file rather 
      strings on the device's own engine with a time limit, and slow ones are rejected with a message.
   3. **At filter time:** the body is truncated to 2000 chars.
      - Android runs the whole evaluation on a worker thread and waits ≤ 500 ms. The worker records which
-       rule it is on. On timeout it allows the message and disables that rule. The orphaned native match can't be killed and runs to completion on bounded
+       rule it is on and since when. On timeout it allows the message and disables that rule, but only
+       if that rule alone ran for half the budget; an overrun spread over many rules disables none (it
+       might be an allow rule). A match that crashes is allowed and its rule disabled too. The orphaned native match can't be killed and runs to completion on bounded
        input (`ponytail:` comment, accepted; layers 1–2 make it rare).
      - iOS uses `enumerateMatches` with `.reportProgress` and sets `stop` past the deadline, then allows.
        The extension can't write, so it can't disable the rule.

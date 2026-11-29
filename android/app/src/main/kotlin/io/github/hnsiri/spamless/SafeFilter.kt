@@ -1,9 +1,9 @@
 package io.github.hnsiri.spamless
 
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import java.util.concurrent.TimeoutException
-import java.util.concurrent.atomic.AtomicInteger
 import java.util.regex.Pattern
 
 object SafeFilter {
@@ -14,28 +14,43 @@ object SafeFilter {
     private val pool = Executors.newCachedThreadPool { Thread(it, "spamless-match").apply { isDaemon = true } }
 
     private val UNITS = listOf("a", "1", " ", "a1", "ab ")
-    // Short to long, so a runaway match is caught early and its orphaned thread stays short.
-    private val LENGTHS = (8..28 step 2) + listOf(64, 128, 256, 512, 1024, 2000)
+    // Short to long, each about 1.2x the last, so a runaway match is caught early and its orphaned
+    // thread stays short, even for exponential patterns.
+    internal val LENGTHS = generateSequence(8) { maxOf(it + 2, it * 6 / 5) }.takeWhile { it < Rules.MAX_BODY }.toList() + Rules.MAX_BODY
 
-    /** Evaluates within [BUDGET_MS]. Any error or timeout allows the message; a timeout reports the rule it was on. */
+    /**
+     * Evaluates within [BUDGET_MS]. Any error or timeout allows the message. [onSlowRule] gets the rule
+     * that crashed, or that alone ran for half the budget; an overrun spread over many rules blames none.
+     */
     fun check(rules: List<Rule>, sender: String?, body: String?, onSlowRule: (Rule) -> Unit): Verdict {
-        val progress = AtomicInteger(-1)
+        val progress = Progress()
         return try {
             pool.submit<Verdict> { evaluate(CompiledRules(rules), sender, body, progress) }.get(BUDGET_MS, MILLISECONDS)
         } catch (e: TimeoutException) {
             // ponytail: a timed-out ICU match can't be interrupted and keeps running to the end; the rule is disabled so it happens once
-            val i = progress.get()
-            // The message is still allowed if the callback fails; the rule is reported again next time.
-            if (i >= 0) runCatching { onSlowRule(rules[i]) }
+            val i = progress.index
+            val ranMs = (System.nanoTime() - progress.since) / 1_000_000
+            if (i >= 0 && ranMs >= BUDGET_MS / 2) report(onSlowRule, rules[i])
             Verdict.ALLOW
-        } catch (e: Exception) {
+        } catch (e: ExecutionException) {
+            // The match threw (e.g. a stack overflow on long text): evaluation stopped on this rule.
+            progress.index.let { if (it >= 0) report(onSlowRule, rules[it]) }
+            Verdict.ALLOW
+        } catch (e: Throwable) {
+            // Includes Errors such as OutOfMemoryError when no thread can be started.
             Verdict.ALLOW
         }
+    }
+
+    // The message is still allowed if the callback fails; the rule is reported again next time.
+    private fun report(onSlowRule: (Rule) -> Unit, rule: Rule) {
+        runCatching { onSlowRule(rule) }
     }
 
     /**
      * True if any stress string takes longer than [STRESS_MS] on this device's regex engine, or the match
      * fails (a stack overflow on long text): either way the rule would only ever fail open.
+     * The pattern must already pass [Rules.validate].
      */
     fun isTooSlow(pattern: String): Boolean {
         val compiled = Pattern.compile(pattern, Rules.FLAGS)

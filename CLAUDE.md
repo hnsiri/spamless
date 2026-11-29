@@ -117,3 +117,10 @@ Say "no findings" if there are none.
   message. Don't widen it; the slowness check and vectors are the backstop.
 - 2026-11-29 (Task 2): the `security-review` skill diffs against `origin/HEAD`, which isn't set here. Run
   `git remote set-head origin -a` once, and run the review before pushing (the diff is empty after).
+- 2026-11-29 (Task 3): a JDK regex stack overflow depends on JIT warm-up: `(a|1| |b)*x` on 2000 chars
+  overflows cold but not after ~15 runs, so tests pass or fail by order. `((((a|b)|c)|d)|e)*x` always
+  overflows. Run a new timing or crash test several times with `--rerun-tasks`.
+- 2026-11-29 (Task 3): orphaned slow matches keep running in the test JVM and steal CPU from later timing
+  tests. Make slow inputs just over budget (`a*a*a*a*b` on 140 `a`s is ~2 s; on 300 it's ~2 min).
+- 2026-11-29 (Task 3): on timeout, the rule running at that moment isn't always the slow one (cold start,
+  many rules). Blame only a rule that alone ran half the budget, or a fast allow rule gets disabled.

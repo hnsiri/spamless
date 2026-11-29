@@ -21,8 +21,13 @@ class MatcherTest {
     @Test fun nullBodyStillChecksSender() {
         assertEquals(Verdict.BLOCK, eval(listOf(r(BLOCK, SENDER, "spammer"), r(BLOCK, BODY, "x")), "Spammer", null))
         assertEquals(Verdict.ALLOW, eval(listOf(r(BLOCK, BODY, "x")), "a", null))
+        assertEquals(Verdict.ALLOW, eval(listOf(r(BLOCK, BODY, "spammer")), "Spammer", null))
     }
+    @Test fun bodyRuleOnlyChecksBody() = assertEquals(Verdict.ALLOW, eval(listOf(r(BLOCK, BODY, "spammer")), "Spammer", "hello"))
     @Test fun unicodeCaseInsensitive() = assertEquals(Verdict.BLOCK, eval(listOf(r(BLOCK, BODY, "выиграли")), "x", "ВЫ ВЫИГРАЛИ ПРИЗ"))
-    @Test fun bodyTruncatedAt2000() = assertEquals(Verdict.ALLOW, eval(listOf(r(BLOCK, BODY, "prize")), "x", "a".repeat(2000) + "prize"))
+    @Test fun bodyTruncatedAt2000() {
+        assertEquals(Verdict.ALLOW, eval(listOf(r(BLOCK, BODY, "prize")), "x", "a".repeat(2000) + "prize"))
+        assertEquals(Verdict.BLOCK, eval(listOf(r(BLOCK, BODY, "prize")), "x", "a".repeat(1995) + "prize"))
+    }
     @Test fun badRuleIgnored() = assertEquals(Verdict.BLOCK, eval(listOf(r(BLOCK, BODY, "(oops"), r(BLOCK, BODY, "prize")), "x", "prize"))
 }

@@ -1,6 +1,5 @@
 package io.github.hnsiri.spamless
 
-import java.util.concurrent.atomic.AtomicInteger
 import java.util.regex.Pattern
 
 enum class Verdict { BLOCK, ALLOW }
@@ -18,13 +17,20 @@ class CompiledRules(rules: List<Rule>) {
     }
 }
 
+/** Which rule [evaluate] is matching (index in the original list, -1 before the first) and since when. */
+class Progress {
+    // Written since-then-index and read index-then-since, so a torn read can only make a rule look younger.
+    @Volatile var since = 0L
+    @Volatile var index = -1
+}
+
 /** Any allow rule matches → ALLOW; else any block rule matches → BLOCK; else ALLOW. Missing text never matches. */
-fun evaluate(compiled: CompiledRules, sender: String?, body: String?, progress: AtomicInteger? = null): Verdict {
+fun evaluate(compiled: CompiledRules, sender: String?, body: String?, progress: Progress? = null): Verdict {
     val text = body?.take(Rules.MAX_BODY)
     fun matches(action: Action) = compiled.entries.any { e ->
         if (e.rule.action != action) return@any false
         val input = (if (e.rule.field == Field.SENDER) sender else text) ?: return@any false
-        progress?.set(e.index)
+        progress?.run { since = System.nanoTime(); index = e.index }
         e.pattern.matcher(input).find()
     }
     return when {
