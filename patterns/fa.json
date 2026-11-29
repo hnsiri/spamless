@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "rules": [
+    {"action": "allow", "field": "body", "pattern": "[کك]د[ \u200c]?(تا[یي][یي]د|تأ[یي][یي]د|ورود|فعال[ \u200c]?ساز[یي]|[یي][کك][ \u200c]?بار[ \u200c]?مصرف)", "note": "one-time code (کد تایید / کد ورود)"},
+    {"action": "allow", "field": "body", "pattern": "رمز[ \u200c]?(پو[یي]ا|[یي][کك][ \u200c]?بار[ \u200c]?مصرف|دوم)", "note": "bank one-time password (رمز پویا)"},
+    {"action": "allow", "field": "body", "pattern": "در[ \u200c]?اخت[یي]ار[ \u200c]?(د[یي]گران|[کك]س[یي])[ \u200c]?قرار[ \u200c]?نده[یي]د", "note": "\"don't share this code\""},
+    {"action": "allow", "field": "body", "pattern": "(قبض|قبوض|شناسه[ \u200c]?پرداخت|مهلت[ \u200c]?پرداخت)", "note": "utility bill (قبض, شناسه پرداخت, مهلت پرداخت); bills may carry لغو۱۱"},
+    {"action": "allow", "field": "body", "pattern": "[کك]د[ \u200c]?رهگ[یي]ر[یي]", "note": "order tracking code (کد رهگیری)"},
+    {"action": "allow", "field": "body", "pattern": "(سفارش|مرسوله)[ \u200c]?شما[\\s\\S]{0,40}(ثبت|ارسال|تحو[یي]ل)", "note": "your order was placed / sent / delivered"},
+    {"action": "allow", "field": "body", "pattern": "نوبت[ \u200c]?شما", "note": "your appointment (نوبت شما)"},
+
+    {"action": "block", "field": "body", "pattern": "(تخف[یي]ف|حراج|جشنواره|را[یي]گان|هد[یي]ه|قرعه[ \u200c]?[کك]ش[یي]|جا[یي]زه|تور|پرواز|اقساط|ثبت[ \u200c]?نام|مشاوره|ا[یي]مپلنت|بوتا[کك]س|لا[یي]ت|وام[ \u200c]?(فور[یي]|بدون|تا)|بدون[ \u200c]?ضامن)[\\s\\S]{0,300}لغو[ \u200c]?(11|۱۱|١١)", "note": "ad: an ad word (تخفیف, جشنواره, قرعه کشی …) + the ad opt-out tag لغو۱۱"},
+    {"action": "block", "field": "body", "pattern": "[کك]د[ \u200c]?تخف[یي]ف[\\s\\S]{0,80}(تومان|٪|%|درصد)", "note": "ad: discount code + an amount or percent"},
+    {"action": "block", "field": "body", "pattern": "(دب[یي]|آنتال[یي]ا|استانبول|تا[یي]لند|[کك][یي]ش|پو[کك]ت|با[کك]و)[ \u200c]?[0-9۰-۹٠-٩][\\s\\S]{0,80}(دب[یي]|آنتال[یي]ا|استانبول|تا[یي]لند|[کك][یي]ش|پو[کك]ت|با[کك]و)[ \u200c]?[0-9۰-۹٠-٩]", "note": "ad: tour price list (two destinations, each with a price)"},
+    {"action": "block", "field": "body", "pattern": "(ابلاغ[یي]ه|ثنا|[یي]ارانه|سهام[ \u200c]?عدالت|جر[یي]مه|[کك]ارت[ \u200c]?سوخت)[\\s\\S]{0,150}[a-z0-9-]+\\.(com|net|org|xyz|top|info|site|online|click|link|live|shop|me|ly|app)", "note": "scam: court notice, subsidy, fine or fuel card + a link outside .ir (government sites are .ir)"}
+  ]
+}

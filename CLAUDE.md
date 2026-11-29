@@ -131,3 +131,10 @@ Say "no findings" if there are none.
   so the catch rate on them says little about modern smishing. Their "ham" is personal chat, with no
   bank, retailer, carrier or clinic texts: 0 dataset false positives still let 15 real-looking messages
   be blocked. For every block rule, write a near-miss allow vector that a real business would send.
+- 2026-11-29 (Task 4): over half of Persian SMS use Arabic ي/ك, and many use ZWNJ and Persian or
+  Arabic-Indic digits. Write `[یي]`, `[کك]`, `[ ‌]?` and `[0-9۰-۹٠-٩]`, and pin each with a vector.
+- 2026-11-29 (Task 4): the ad opt-out tag `لغو۱۱` is also on power and gas bills and order notices. It
+  marks an ad only together with an ad word.
+- 2026-11-29 (Task 4): phrases repeated across senders still held names (businesses greet the phone's
+  owner by name). From private messages, drop contact names and words next to گرامی/آقای/خانم/عزیز
+  before printing anything.

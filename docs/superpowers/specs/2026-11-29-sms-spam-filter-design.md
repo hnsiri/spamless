@@ -297,7 +297,17 @@ country.
 The implementer writes the first `en.json` (≈20–40 conservative rules) and `en.tests.json`. The test vectors
 include OTP, bank, delivery and contact-style messages that must stay **allow**.
 - **Persian (`fa`)** is the second language (owner, 2026-11-29). No public Persian SMS spam dataset with a
-  license that allows this use was found, so `fa.json` waits for real examples the owner collects.
+  license that allows this use was found. The seed comes instead from a private SMS backup that a
+  Persian speaker lent on one condition: nothing is collected.
+  - The backup is processed only on the developer's machine, and only counts and repeated phrases
+    (≥ 5 messages from ≥ 3 unknown senders, with names and digits removed) are looked at. It is never
+    committed, copied or quoted, and the vectors are invented.
+  - Labels: messages from saved contacts and sent messages must be allowed. Among unknown senders,
+    messages that look like bank transactions, bills, codes, orders or appointments must stay allowed
+    too.
+  - The ad opt-out tag `لغو۱۱` is not spam on its own: power and gas bills and order notices carry it.
+    A block rule needs the tag **and** an ad word, and bills, codes, tracking codes, "your order" and
+    "your appointment" have allow rules.
 - Other languages come from community pull requests, one new file per language, with test vectors
   required for each new rule.
 

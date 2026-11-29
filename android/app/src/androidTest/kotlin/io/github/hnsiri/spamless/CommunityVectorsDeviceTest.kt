@@ -25,7 +25,7 @@ class CommunityVectorsDeviceTest {
     private val allRules by lazy { langs.flatMap { rules(it) } }
     private val candidates = listOf("a*a*a*a*b", "(a+)+b")
 
-    @Test fun languages() = assertTrue(langs.toString(), "en" in langs)
+    @Test fun languages() = assertEquals(listOf("en", "fa"), langs)
 
     @Test fun noPatternIsSlow() = allRules.forEach { assertFalse(it.pattern, SafeFilter.isTooSlow(it.pattern)) }
 

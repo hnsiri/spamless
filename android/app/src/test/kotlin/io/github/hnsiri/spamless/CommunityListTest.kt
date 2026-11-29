@@ -97,8 +97,9 @@ class CommunityListTest {
     @Test fun lintRejectsEvasions() = listOf("(a|b){2,}", "(a+){1,5}b", "((a+))+b", "(?<=x)y", "\\k<n>",
         "(a|a[a[b](])+b", "(a|aa[a[b])(])+b", "(a|aa\\Q(\\E)+b", "(?x)(a +) +b", "(a|a){25}b", "(\\w+\\s?){12}$", "(a+){1}{2,}b", "\\\\(?=x)y", "(a|aa[](])+b", "(a|aa[^](])+b").forEach { assertNotNull(it, lint(it)) }
     @Test fun lintAcceptsOptionalGroup() = listOf("(a|b){0,1}", "(?:ab|cd)?").forEach { assertNull(it, lint(it)) }
-    @Test fun languages() = assertTrue(langs.toString(), "en" in langs)
-    @Test fun seedListSize() = langs.forEach { assertTrue(it, rules(it).size in 20..Rules.MAX_RULES) }
+    @Test fun languages() = assertEquals(listOf("en", "fa"), langs)
+    // English needs 20 rules (plan); other languages start smaller, from what their data supports.
+    @Test fun seedListSize() = langs.forEach { assertTrue(it, rules(it).size in (if (it == "en") 20 else 10)..Rules.MAX_RULES) }
     @Test fun everyPatternPassesLint() = allRules.forEach { assertNull(it.pattern, lint(it.pattern)) }
     @Test fun noPatternIsSlow() = allRules.forEach { assertFalse(it.pattern, SafeFilter.isTooSlow(it.pattern)) }
     @Test fun vectorsCoverBothOutcomes() = langs.forEach { l ->
