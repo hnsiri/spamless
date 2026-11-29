@@ -115,3 +115,5 @@ Say "no findings" if there are none.
   Catch `StackOverflowError` too, and read values with `opt(k) as? String`.
 - 2026-11-29 (Task 2): `matcher("").find()` misses patterns like `.` or `\w`, which still match almost every
   message. Don't widen it; the slowness check and vectors are the backstop.
+- 2026-11-29 (Task 2): the `security-review` skill diffs against `origin/HEAD`, which isn't set here. Run
+  `git remote set-head origin -a` once, and run the review before pushing (the diff is empty after).

@@ -26,11 +26,11 @@ object Rules {
         val compiled = try {
             Pattern.compile(p, FLAGS)
         } catch (e: Exception) {
-            return "The pattern isn't a valid regular expression. Check its brackets and symbols."
+            return "The pattern has a mistake. Check its brackets and symbols."
         }
         // ponytail: only catches patterns that match empty text; `.` or `\w` still match almost
         // every message. The slowness check and test vectors are the backstop.
-        if (compiled.matcher("").find()) return "The pattern would match every message."
+        if (compiled.matcher("").find()) return "The pattern would match every message. Make it more specific."
         return null
     }
 
@@ -74,7 +74,7 @@ object Rules {
 
     // Exact lowercase strings only, the same as the iOS decoder.
     private fun parseRule(item: Any?): Rule {
-        val o = item as? JSONObject ?: throw IllegalArgumentException("It isn't a rule.")
+        val o = item as? JSONObject ?: throw IllegalArgumentException("This isn't a rule.")
         val action = when (o.opt("action") as? String) {
             "block" -> Action.BLOCK
             "allow" -> Action.ALLOW
