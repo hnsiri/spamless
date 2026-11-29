@@ -110,3 +110,8 @@ Say "no findings" if there are none.
   deleting that download, or the build fails with `NoSuchFileException` in the deleted folder.
 - 2026-11-29 (Task 1): targetSdk 37 forces edge-to-edge on Android 15+, so the Task 7 screen must
   handle window insets.
+- 2026-11-29 (Task 2): Android's `org.json` differs from the JVM test jar: no nesting limit
+  (`StackOverflowError`, an `Error`), comments and trailing text accepted, `optString` returns `""`/`"null"`.
+  Catch `StackOverflowError` too, and read values with `opt(k) as? String`.
+- 2026-11-29 (Task 2): `matcher("").find()` misses patterns like `.` or `\w`, which still match almost every
+  message. Don't widen it; the slowness check and vectors are the backstop.

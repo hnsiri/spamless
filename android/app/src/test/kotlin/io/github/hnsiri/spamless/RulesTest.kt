@@ -24,5 +24,8 @@ class RulesTest {
     @Test fun rejectsBadRegex() { assertThrows(RuleListException::class.java) { Rules.parseList(list(rule("(unclosed"))) } }
     @Test fun rejectsEmptyMatching() = listOf("", "   ", ".*", "a*", "(x)?").forEach {
         assertNotNull(it, Rules.validate(Rule(Action.BLOCK, Field.BODY, it))) }
+    // Android's org.json recurses without a depth limit (StackOverflowError); the JVM jar stops at 512.
+    @Test fun rejectsDeepNesting() { assertThrows(RuleListException::class.java) { Rules.parseList("""{"rules":""" + "[".repeat(100_000)) } }
+    @Test fun rejectsNonStringNote() { assertThrows(RuleListException::class.java) { Rules.parseList(list("""{"action":"block","field":"body","pattern":"x","note":5}""")) } }
     @Test fun acceptsGoodRule() = assertNull(Rules.validate(Rule(Action.BLOCK, Field.BODY, "prize")))
 }

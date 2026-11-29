@@ -37,10 +37,14 @@ object Rules {
     /** Parses and validates a whole list; any problem rejects the whole list. */
     fun parseList(json: String): List<Rule> {
         if (json.toByteArray(Charsets.UTF_8).size > MAX_BYTES) throw RuleListException("The list is larger than 256 KB.")
+        val notAList = "This isn't a rule list. The file may be an error page or incomplete."
         val array = try {
             JSONObject(json).getJSONArray("rules")
         } catch (e: Exception) {
-            throw RuleListException("This isn't a rule list. The file may be an error page or incomplete.")
+            throw RuleListException(notAList)
+        } catch (e: StackOverflowError) {
+            // Android's org.json recurses with no depth limit, so deeply nested brackets overflow.
+            throw RuleListException(notAList)
         }
         if (array.length() > MAX_RULES) throw RuleListException("The list has more than $MAX_RULES rules.")
         return (0 until array.length()).map { i ->
@@ -83,7 +87,8 @@ object Rules {
         }
         val pattern = o.opt("pattern") as? String
             ?: throw IllegalArgumentException("The pattern is missing.")
-        val note = if (o.isNull("note")) null else o.opt("note") as? String
+        val note = if (o.isNull("note")) null
+            else o.opt("note") as? String ?: throw IllegalArgumentException("The note must be text.")
         return Rule(action, field, pattern, note)
     }
 }
