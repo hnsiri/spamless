@@ -29,6 +29,11 @@ GitHub Actions.
 - Storing, logging or showing blocked messages. There is no history, only a count.
 - Accounts, cloud sync, analytics, crash reporting, ads, background update checks.
 - App Store / Play Store publishing (for now). Call blocking. ML or "smart" detection.
+- Learning from blocked messages on the phone (considered 2026-11-29, rejected). It would have to store
+  words from messages, and a learned rule could hide one-time codes without the user knowing. Reading
+  other apps' spam folders isn't possible either: Android and iOS keep each app's data private, and
+  commercial spam lists need API keys and per-message network calls. What's built instead is the
+  Android "share to make a rule" flow and dataset-informed seed rules, both below.
 
 ## Anti-goals (failure even if it "works")
 
@@ -177,6 +182,17 @@ One screen, top to bottom:
 4. **Community list:** an on/off toggle, the URL (editable, defaults to this repo's raw file), an Update
    button, and "N rules · updated <date>".
 
+**Share to make a rule (decided 2026-11-29):** when spam gets through, the user long-presses it in their
+messaging app, taps Share and picks Spamless.
+- The app opens with the add row filled in: BLOCK, body, and a pattern suggested from the text.
+- The suggestion escapes regex characters and turns digit runs into `\d+` and links into `\S+`, so it
+  still matches the next message with a new amount or link. It is capped at 300 characters.
+- The user shortens it to the words that make it spam, then taps Add. The usual checks (matches
+  everything, too slow) apply.
+- Nothing is saved until Add, and the shared text isn't kept. A rule the user adds is their own choice,
+  the same as typing it.
+- Shared text has no sender, so suggestions are body rules. It needs no permission and no library.
+
 **iOS:** Swift, SwiftUI, iOS 16+, no third-party libraries.
 - Two targets: the app and the Message Filter Extension. Shared matcher code is a local Swift package used by
   both.
@@ -188,6 +204,8 @@ One screen, top to bottom:
   back to `group.io.github.hnsiri.spamless`. If no group container is available, the extension has no
   rules and allows everything, and the app shows a warning.
 - The app has the same screen as Android minus the counter, plus a "How to enable" section.
+- No share extension: it would be a 4th app ID, and a free Apple ID allows 3. To turn a spam message
+  into a rule, the user copies its text and pastes it into the add row.
 - The Xcode project is generated from `ios/project.yml` with XcodeGen, so no Mac is needed to maintain it.
 
 ## Repo layout
@@ -261,6 +279,16 @@ The implementer writes the first `community.json` (≈20–40 conservative rules
 include OTP, bank, delivery and contact-style messages that must stay **allow**. The seed list is in
 English (my call: the app is for every country). Other languages come from community pull requests to the
 same file, with test vectors required for each new rule.
+
+**Informed by public datasets (decided 2026-11-29).** Before writing rules, the implementer studies public
+SMS spam and smishing datasets whose license allows this use, to find the phrasing spammers actually use.
+This happens on the developer's machine, never on the phone.
+- Dataset files and their messages are not committed. Test vectors are written in our own words.
+- **False-positive check:** every non-spam message in those datasets runs through the list, and none
+  may be blocked. A rule that blocks one is tightened. A "non-spam" message that is really spam is
+  listed (dataset and row) in the commit message.
+- The share of dataset spam the list catches is reported in the commit message as a guide. There is
+  no target: rules stay conservative.
 
 ## Left to the builder
 
