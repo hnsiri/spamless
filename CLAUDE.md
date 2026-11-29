@@ -104,3 +104,9 @@ Say "no findings" if there are none.
   from `embedded.mobileprovision`; never hard-code it.
 - 2026-11-29 (planning): Android 13+ blocks notification access for browser-installed APKs until
   "Allow restricted settings" is used. Every install guide must mention it.
+- 2026-11-29 (Task 1): the new cmdline-tools (Android CLI) name packages `platforms;android-37.0`. On the
+  NTFS SDK drive, the install crashes during temp cleanup after unpacking; check `--list_installed`.
+- 2026-11-29 (Task 1): `./gradlew` reuses a daemon started by a downloaded Gradle. Kill it before
+  deleting that download, or the build fails with `NoSuchFileException` in the deleted folder.
+- 2026-11-29 (Task 1): targetSdk 37 forces edge-to-edge on Android 15+, so the Task 7 screen must
+  handle window insets.

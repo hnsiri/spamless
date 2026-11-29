@@ -7,3 +7,4 @@ local.properties
 *.keystore
 ios/Spamless.xcodeproj/
 .DS_Store
+.kotlin/
