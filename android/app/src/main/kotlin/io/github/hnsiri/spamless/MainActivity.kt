@@ -56,7 +56,8 @@ class MainActivity : Activity() {
         // Message text is never kept, not even across a rotation.
         for (v in listOf(pattern, testSender, testMessage)) v.isSaveEnabled = false
 
-        grant.setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        // Some phones lack this screen; the hint below still says where to look.
+        grant.setOnClickListener { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } }
         findViewById<Button>(R.id.reset).setOnClickListener { store.resetBlocked(); refresh() }
         markRead.setOnCheckedChangeListener { _, on -> store.markRead = on }
         add.setOnClickListener { addRule() }
@@ -120,7 +121,7 @@ class MainActivity : Activity() {
                 if (rule.pattern in off) getString(R.string.rule_disabled, text) else text
             row.findViewById<ImageButton>(R.id.ruleDelete).apply {
                 contentDescription = getString(R.string.delete_rule, text)
-                setOnClickListener { store.userRules = store.userRules - rule; showRules() }
+                setOnClickListener { store.deleteUserRule(rule); showRules() }
             }
             rules.addView(row)
         }
@@ -129,9 +130,8 @@ class MainActivity : Activity() {
     /** "Block · message · <pattern>", with a whole-word pattern shown unwrapped. */
     private fun describe(rule: Rule): String {
         val p = rule.pattern
-        val shown = if (p.length > WHOLE_WORD_START.length + WHOLE_WORD_END.length &&
-            p.startsWith(WHOLE_WORD_START) && p.endsWith(WHOLE_WORD_END)
-        ) getString(R.string.whole_word_prefix, p.removeSurrounding(WHOLE_WORD_START, WHOLE_WORD_END)) else p
+        val shown = if (p.startsWith(WHOLE_WORD_START) && p.endsWith(WHOLE_WORD_END))
+            getString(R.string.whole_word_prefix, p.removeSurrounding(WHOLE_WORD_START, WHOLE_WORD_END)) else p
         val a = getString(if (rule.action == Action.BLOCK) R.string.action_block else R.string.action_allow)
         val f = getString(if (rule.field == Field.BODY) R.string.field_body else R.string.field_sender)
         return listOfNotNull(a, f, shown, rule.note).joinToString(" · ")
@@ -182,7 +182,10 @@ class MainActivity : Activity() {
             ui {
                 done(add, R.string.add_rule)
                 if (slow) return@ui fail(getString(R.string.error_too_slow))
-                store.userRules = store.userRules + rule
+                val rules = store.userRules + rule
+                // Over the list limits, the saved list would stop parsing and filtering would turn off.
+                if (runCatching { Rules.parseList(Rules.toJson(rules)) }.isFailure) return@ui fail(getString(R.string.error_full))
+                store.userRules = rules
                 pattern.text.clear()
                 pattern.error = null
                 wholeWordBox.isChecked = false
@@ -223,7 +226,9 @@ class MainActivity : Activity() {
     }
 
     private fun updateLists() {
-        val base = baseUrl.text.toString().trim()
+        // A cleared box brings back the default address; the list names are added after a "/".
+        val base = baseUrl.text.toString().trim().ifEmpty { Store.DEFAULT_BASE_URL }.let { if (it.endsWith("/")) it else "$it/" }
+        baseUrl.setText(base)
         store.communityBaseUrl = base
         val langs = store.languages
         listErrors.clear()

@@ -17,6 +17,7 @@ object Rules {
     const val MAX_PATTERN = 300
     const val MAX_BODY = 2000
     const val FLAGS = Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE
+    private val PROBES = listOf("", "a", "1", "x 1")
 
     /** Returns null if the rule is usable, otherwise a reason to show the user. */
     fun validate(rule: Rule): String? {
@@ -28,9 +29,9 @@ object Rules {
         } catch (e: Exception) {
             return "The pattern has a mistake. Check its brackets and symbols."
         }
-        // ponytail: only catches patterns that match empty text; `.` or `\w` still match almost
-        // every message. The slowness check and test vectors are the backstop.
-        if (compiled.matcher("").find()) return "The pattern would match every message. Make it more specific."
+        // Empty text, or a lone letter, digit or "word number" (what `.`, `\S+`, `\d+` or a link-only share
+        // suggestion match). ponytail: probes only; the slowness check and test vectors are the backstop.
+        if (PROBES.any { compiled.matcher(it).find() }) return "The pattern would match every message. Make it more specific."
         return null
     }
 

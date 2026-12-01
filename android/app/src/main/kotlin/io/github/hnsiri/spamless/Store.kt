@@ -21,6 +21,12 @@ class Store(context: Context) {
         get() = rules("user_rules")
         set(value) = prefs.edit().putString("user_rules", Rules.toJson(value)).apply()
 
+    /** Also clears the rule's disabled mark, so it isn't still disabled if the user adds it again. */
+    fun deleteUserRule(rule: Rule) {
+        userRules = userRules - rule
+        prefs.edit().putStringSet("disabled_patterns", disabledPatterns - rule.pattern).apply()
+    }
+
     fun communityRules(lang: String): List<Rule> = rules("community_rules_$lang")
 
     /** When the [lang] list was last saved, in epoch ms; 0 = never. */

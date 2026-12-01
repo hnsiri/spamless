@@ -2,6 +2,7 @@ package io.github.hnsiri.spamless
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,4 +38,8 @@ class SuggestTest {
         val s = "کد ۱۲۳۴ تخفیف ویژه"
         assertTrue(blocks(suggestPattern(s), s))
     }
+
+    // Task 7 review: a link-only share suggests \S+, which Add must refuse.
+    @Test fun linkOnlySuggestionIsRefused() =
+        assertNotNull(Rules.validate(Rule(Action.BLOCK, Field.BODY, suggestPattern("http://bit.ly/3xYz"))))
 }

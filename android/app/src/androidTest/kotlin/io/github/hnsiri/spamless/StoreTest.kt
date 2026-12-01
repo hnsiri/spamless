@@ -105,4 +105,14 @@ class StoreTest {
         store.onSlowRule(rule("slow block"))
         assertEquals(setOf("slow block"), store.disabledPatterns)
     }
+
+    // Silent-failure review: otherwise a rule disabled once stays disabled even after delete and re-add.
+    @Test fun deletingAUserRuleClearsItsDisabledMark() {
+        val store = Store(context)
+        store.userRules = listOf(rule("slow"), rule("kept"))
+        store.disablePattern("slow")
+        store.deleteUserRule(rule("slow"))
+        assertEquals(listOf(rule("kept")), store.userRules)
+        assertEquals(emptySet<String>(), store.disabledPatterns)
+    }
 }

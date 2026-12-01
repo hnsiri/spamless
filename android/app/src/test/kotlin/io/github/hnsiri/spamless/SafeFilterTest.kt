@@ -18,6 +18,8 @@ class SafeFilterTest {
     // "(a|1| |b)*x" stops overflowing once warm, so it made these tests depend on their order.
     private val crashPattern = "((((a|b)|c)|d)|e)*x"
     @Test fun slowPatternDetected() = assertTrue(SafeFilter.isTooSlow(slowPattern))
+    // Task 7: Persian patterns users type are stressed too; ASCII units never match «ا».
+    @Test fun slowPersianPatternDetected() = assertTrue(SafeFilter.isTooSlow("ا*ا*ا*ا*ب"))
     @Test fun normalPatternNotSlow() = assertFalse(SafeFilter.isTooSlow("you (have )?won .{0,40}(prize|gift)"))
     @Test fun slowRuleFailsOpenAndIsReported() {
         val bad = Rule(Action.BLOCK, Field.BODY, slowPattern); var slow: Rule? = null

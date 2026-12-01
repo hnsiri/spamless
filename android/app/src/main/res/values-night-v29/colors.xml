@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- v29: the theme is DayNight only from Android 10; on 9 it stays light, where this teal is too pale. -->
     <!-- Brand teal is ~3.4:1 on a near-black surface; this lighter teal is ~10:1 on #121212. -->
     <color name="accent">#2DD4BF</color>
 </resources>

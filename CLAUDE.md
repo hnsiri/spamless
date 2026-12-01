@@ -156,3 +156,17 @@ Say "no findings" if there are none.
   `everyBlockRuleHasAVector` failed on the first sender rule. A community sender rule is only for a
   sender that sends nothing but ads: on Android 15+ it also hides a redacted code. Give it a code or
   bill vector from the same sender.
+- 2026-12-01 (Task 7): "matches the empty string" isn't enough. A suggested or typed `\S+`, `\d+` or `.`
+  passes it and hides almost every SMS. `Rules.validate` also probes `"a"`, `"1"` and `"x 1"`; any new way
+  to build a pattern needs a near-match-all test.
+- 2026-12-01 (Task 7): a Kotlin `Char.isWhitespace()`/`isDigit()` is Unicode-wide, but JDK `\s`/`\d` are
+  ASCII. Generating regex from text must use the engine's own classes, or the pattern misses its source.
+- 2026-12-01 (Task 7): right after boot, `connectedDebugAndroidTest` can fail with "0 compatible devices"
+  (a cached property timeout in the Gradle daemon). Wait ~30 s after `sys.boot_completed` and run
+  `./gradlew --stop` first.
+- 2026-12-01 (Task 7): adb `input swipe` on a screen with a focused `EditText` types into the keyboard,
+  and taps from a stale `uiautomator dump` hit whatever scrolled under them (a Reset button). Hide the
+  keyboard (`KEYCODE_BACK`) and re-dump before each tap.
+- 2026-12-01 (Task 7): Google Messages' notification has a working `SEMANTIC_ACTION_MARK_AS_READ` action,
+  but it marks the whole conversation read; and a dismissed spam notification also hides any earlier
+  unread message from that sender.

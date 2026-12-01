@@ -28,7 +28,7 @@ fun download(url: String): String {
     try {
         conn.connectTimeout = 15_000
         conn.readTimeout = 15_000
-        conn.instanceFollowRedirects = true // HttpURLConnection never follows https → http
+        // Redirects are followed by default, but never from https to http.
         val code = conn.responseCode
         if (code != HttpURLConnection.HTTP_OK) throw FetchException("HTTP $code")
         return conn.inputStream.use { String(readCapped(it), Charsets.UTF_8) }

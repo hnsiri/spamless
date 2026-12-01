@@ -30,9 +30,9 @@ class SpamListener : NotificationListenerService() {
         // The key is per conversation: don't cancel a newer message (maybe a code) that replaced this one.
         val live = getActiveNotifications(arrayOf(key))?.firstOrNull() ?: return
         if (messageTime(live.notification) != time) return
-        // Errors are ignored: the notification is still dismissed.
-        if (store.markRead) runCatching { markAsReadAction(live.notification)?.send() }
         cancelNotification(key)
+        // After the cancel, so a failed cancel leaves nothing marked. Errors are ignored.
+        if (store.markRead) runCatching { markAsReadAction(live.notification)?.send() }
         if (counted.add("$key@$time")) store.incrementBlocked()
     }
 

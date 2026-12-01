@@ -90,4 +90,11 @@ class NotificationTextTest {
         val n = builder().addAction(action("Reply", Notification.Action.SEMANTIC_ACTION_REPLY, intent("spamless.test.reply"))).build()
         assertNull(markAsReadAction(parcel(n)))
     }
+    // Silent-failure review: the action marks the whole conversation read, so an earlier unread message
+    // (maybe a code) would lose its unread mark. Only a lone message is marked.
+    @Test fun noMarkAsReadWithSeveralMessages() {
+        val n = lastFrom(person("+15550001"))
+            .apply { actions = arrayOf(action("Mark as read", Notification.Action.SEMANTIC_ACTION_MARK_AS_READ, intent("spamless.test.read"))) }
+        assertNull(markAsReadAction(parcel(n)))
+    }
 }

@@ -36,6 +36,7 @@
     <string name="add_rule">Add rule</string>
     <string name="checking">Checking…</string>
     <string name="error_too_slow">This pattern is too slow to check safely. Make it simpler, with fewer * and + signs.</string>
+    <string name="error_full">You have too many rules to add another. Delete some first.</string>
     <string name="error_duplicate">You already have this rule.</string>
     <string name="share_hint">Shorten it to the words that make this spam, then tap Add rule.</string>
 
@@ -62,6 +63,6 @@
     </plurals>
     <string name="list_never">Tap Update lists to get community rules.</string>
     <string name="list_error">Not updated: %1$s</string>
-    <string name="error_download">couldn\'t download the list. Check your connection and the list address.</string>
+    <string name="error_download">Couldn\'t download the list. Check your connection and the list address.</string>
     <string name="error_no_language">Tick at least one language first.</string>
 </resources>

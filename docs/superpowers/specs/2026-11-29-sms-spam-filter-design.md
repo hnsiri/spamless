@@ -112,8 +112,8 @@ what is shared is the pattern file format plus a shared test-vector file rather 
   every pull request, so the owner sees a failing check before merging. The app still treats every list
   as untrusted, because the URL is editable and the repo could be compromised.
 - **Fetched lists are untrusted input.** Limits: download ≤ 256 KB, ≤ 1000 rules, each pattern ≤ 300 chars.
-  Patterns that match the empty string (e.g. `""`, `.*`, `a*`) are rejected, because they would block
-  every message.
+  Patterns that match the empty string (e.g. `""`, `.*`, `a*`), or a lone letter, digit or "x 1" (e.g. `.`,
+  `\S+`, `\d+`; Task 7), are rejected, because they would block (almost) every message.
   A list is accepted only if the whole file parses and every pattern compiles and passes the slowness check;
   otherwise the previous list is kept and an error is shown. HTTPS only.
 - **Slow regexes (catastrophic backtracking).** Android's `java.util.regex` runs in native ICU on a copy of
@@ -126,7 +126,8 @@ what is shared is the pattern file format plus a shared test-vector file rather 
      `(?:`, `\Q`, a class inside a class, and a class starting with `]`. `{n}` with n ≥ 3 counts as
      repeating (Task 4 review).
   2. **On the device, when a pattern is added or a list imported:** each pattern is run against stress
-     strings on the device's own engine with a time limit, and slow ones are rejected with a message.
+     strings (ASCII and Persian) on the device's own engine with a time limit, and slow ones are rejected
+     with a message.
   3. **At filter time:** the body is truncated to 2000 chars.
      - Android runs the whole evaluation on a worker thread and waits ≤ 500 ms. The worker records which
        rule it is on and since when. On timeout it allows the message and disables that rule, but only
@@ -207,8 +208,10 @@ its own list and against all lists together.
     (maybe a code) may have replaced it while the check ran;
   - **Mark spam as read (owner, 2026-12-01):** an opt-in switch, off by default, because a message hidden
     by mistake would then not even show as unread.
-    - When it is on, before cancelling, the app sends the notification's own action whose
+    - When it is on, after cancelling, the app sends the notification's own action whose
       `semanticAction` is `SEMANTIC_ACTION_MARK_AS_READ`. A notification without one is just cancelled.
+    - Only when the notification holds one message (Task 7 review): the action marks the whole
+      conversation read, and an earlier unread message in it may be a code.
     - Any error is ignored, and the notification is still dismissed.
     - This is the most Android can do without becoming the messaging app: the message stays in the
       inbox, read and silent. See `docs/research/2026-12-01-other-apps.md` for the messaging-app option
