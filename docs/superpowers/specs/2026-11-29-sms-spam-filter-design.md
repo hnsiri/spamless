@@ -210,9 +210,33 @@ One screen, top to bottom:
 1. **Status:** whether notification access is granted (with a button to grant it), and which messaging app
    is being watched.
 2. **"Blocked: N"**, with Reset.
-3. **My rules:** a list with delete, plus an add row (pattern, block/allow, sender/body).
-4. **Community lists:** a checkbox per language (English, Persian), the base URL (editable, defaults to
+3. **My rules:** a list with delete, plus an add row (pattern, block/allow, sender/body, whole word).
+4. **Test a message:** a sender (optional) and a message box. It shows whether that message would be
+   hidden, and which rule decided. It runs the same rules and time limit as the filter, stores nothing
+   and logs nothing.
+5. **Community lists:** a checkbox per language (English, Persian), the base URL (editable, defaults to
    this repo's raw `patterns/` folder), an Update button, and "N rules · updated <date>" per language.
+
+**Whole word and Test a message (owner, 2026-12-01).** Both are taken from Simply Filter SMS, which was
+reviewed together with Bouncer.
+- **Whole word:** the box wraps the pattern as `(^|[^\p{L}\p{M}])(?:<pattern>)($|[^\p{L}\p{M}])`, so a
+  word only matches when no letter or mark touches it. «تور» then skips «فاکتور» and «موتور», and the same
+  works for English. `\b` can't do this in Persian.
+  - It is stored as a plain pattern, so the rule format and iOS don't change.
+  - The list shows a wrapped pattern as "whole word · <pattern>".
+  - The 300-character limit counts the wrapper.
+- **Named senders:** to always hide or always show a sender such as `MCI Club`, `HamrahYar`,
+  `MCI Packages` or `HAMRAH AVAL` (operator promo senders that users complain about), the user adds a
+  sender rule like `^MCI Club$`. Test a message checks it.
+  - These stay **user** rules. The community lists keep no sender rules, because on Android 15+ a
+    redacted code from that sender would be hidden (see "Constraints").
+  - Share carries no sender, so the user types the name as their phone shows it.
+- **Not taken:**
+  - background list updates, a report-spam server, cloud sync and analytics, which are non-goals or
+    anti-goals here;
+  - Junk/Transactions/Promotions folders: iOS only, possibly limited by region, and they would change the
+    rule format;
+  - per-rule hit counts: deferred.
 
 **Share to make a rule (decided 2026-11-29):** when spam gets through, the user long-presses it in their
 messaging app, taps Share and picks Spamless.
@@ -235,7 +259,8 @@ messaging app, taps Share and picks Spamless.
   `com.apple.security.application-groups` entry starting with `group.io.github.hnsiri.spamless`), falling
   back to `group.io.github.hnsiri.spamless`. If no group container is available, the extension has no
   rules and allows everything, and the app shows a warning.
-- The app has the same screen as Android minus the counter, plus a "How to enable" section.
+- The app has the same screen as Android (whole word and Test a message included) minus the counter, plus
+  a "How to enable" section.
 - No share extension: it would be a 4th app ID, and a free Apple ID allows 3. To turn a spam message
   into a rule, the user copies its text and pastes it into the add row.
 - The Xcode project is generated from `ios/project.yml` with XcodeGen, so no Mac is needed to maintain it.
