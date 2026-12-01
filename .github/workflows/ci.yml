@@ -49,3 +49,7 @@ jobs:
           arch: x86_64
           working-directory: android
           script: ./gradlew connectedDebugAndroidTest
+      # The Gradle log doesn't name failing device tests; print them.
+      - name: Show failing device tests
+        if: failure()
+        run: grep -h -A8 '<failure' android/app/build/outputs/androidTest-results/connected/debug/*.xml | head -80 || true
