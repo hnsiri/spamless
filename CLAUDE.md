@@ -148,3 +148,7 @@ Say "no findings" if there are none.
   `adb emu sms send`); unit tests didn't show this.
 - 2026-12-01 (Task 5): `connectedDebugAndroidTest` uninstalls the app, wiping its data. Re-seed prefs
   with `run-as … mkdir -p shared_prefs` after it, or the listener runs with no rules and allows all.
+- 2026-12-01 (Task 6): the adaptive icon's 66 dp safe zone fills ~92% of a round mask, so a glyph sized
+  for iOS looks crowded on Android. Scale it in the vector with a `<group>`; keep `pathData` verbatim.
+- 2026-12-01 (Task 6): `docker run … rsvg-convert -o` writes root-owned files into the repo. Pipe the SVG
+  on stdin and redirect stdout on the host.

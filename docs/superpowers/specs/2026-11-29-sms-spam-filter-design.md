@@ -184,6 +184,10 @@ its own list and against all lists together.
 - **iOS:** SwiftUI, Apple's own kit.
 - Release APK budget: **≤ 1 MB**, checked in CI.
 - Both apps use the logo in `brand/logo.svg` (adaptive and themed icon on Android, a 1024 px icon on iOS).
+- **Logo (owner-approved, Task 6):** a speech bubble with a check cut out, white on teal **`#0F766E`**
+  (white on it: 5.47:1). `brand/logo.svg` is the glyph on a rounded teal tile (it is the README header and
+  the source of the iOS icon); `brand/logo-mono.svg` is the glyph alone. The brand colour is `@color/brand`
+  on Android and the accent on both apps.
 
 **Android:** Kotlin, **no third-party libraries** (no AndroidX), framework views and theme, R8 on.
 - minSdk 28 (Android 9): it has `MessagingStyle` `Person` and `isNotificationListenerAccessGranted`.
