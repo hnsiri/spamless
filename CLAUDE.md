@@ -165,8 +165,12 @@ Say "no findings" if there are none.
   (a cached property timeout in the Gradle daemon). Wait ~30 s after `sys.boot_completed` and run
   `./gradlew --stop` first.
 - 2026-12-01 (Task 7): adb `input swipe` on a screen with a focused `EditText` types into the keyboard,
-  and taps from a stale `uiautomator dump` hit whatever scrolled under them (a Reset button). Hide the
-  keyboard (`KEYCODE_BACK`) and re-dump before each tap.
+  and taps from a stale `uiautomator dump` hit whatever scrolled under them. Hide the keyboard
+  (`KEYCODE_BACK`) and re-dump before each tap.
 - 2026-12-01 (Task 7): Google Messages' notification has a working `SEMANTIC_ACTION_MARK_AS_READ` action,
-  but it marks the whole conversation read; and a dismissed spam notification also hides any earlier
-  unread message from that sender.
+  but it marks the whole conversation read, and the notification lists every unread message, including
+  spam hidden earlier. Mark read only if every listed message is spam; a single-message rule never fires
+  for a repeat spammer. A dismissed spam notification also hides an earlier unread message from that sender.
+- 2026-12-01 (Task 7): on-device stress strings must not grow casually. Persian units made an English
+  community rule with `\b` exceed 100 ms on CI's Android 14 emulator (local Android 13 passed), which
+  would reject the whole list on a slow phone. Check `CommunityVectorsDeviceTest` in CI before relying on it.

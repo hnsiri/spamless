@@ -36,11 +36,17 @@ fun extractIncoming(n: Notification): Incoming? {
 /** The latest message's own time, or the notification's; it stays the same when the SMS app re-posts it. */
 fun messageTime(n: Notification): Long = lastMessage(n)?.getLong("time") ?: n.`when`
 
-/**
- * The SMS app's own "mark as read" action on [n], or null if it has none. Also null when [n] holds several
- * messages: the action marks the whole conversation read, and an earlier unread one may be a code.
- */
-@Suppress("DEPRECATION")
+/** The SMS app's own "mark as read" action on [n], or null if it has none. It marks the whole conversation read. */
 fun markAsReadAction(n: Notification): PendingIntent? =
-    if ((n.extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.size ?: 0) > 1) null
-    else n.actions?.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ }?.actionIntent
+    n.actions?.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ }?.actionIntent
+
+/** Every message in [n], oldest first (own replies have a null sender); without MessagingStyle, [extractIncoming]'s. */
+@Suppress("DEPRECATION")
+fun allMessages(n: Notification): List<Incoming> {
+    val bundles = n.extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.mapNotNull { it as? Bundle }
+    if (bundles.isNullOrEmpty()) return listOfNotNull(extractIncoming(n))
+    return bundles.map { b ->
+        Incoming((b.getParcelable<Person>("sender_person")?.name ?: b.getCharSequence("sender"))?.toString(),
+            b.getCharSequence("text")?.toString())
+    }
+}
