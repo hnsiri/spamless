@@ -152,3 +152,7 @@ Say "no findings" if there are none.
   for iOS looks crowded on Android. Scale it in the vector with a `<group>`; keep `pathData` verbatim.
 - 2026-12-01 (Task 6): `docker run … rsvg-convert -o` writes root-owned files into the repo. Pipe the SVG
   on stdin and redirect stdout on the host.
+- 2026-12-01 (sender rules): the community checks were written when every rule matched the body, so
+  `everyBlockRuleHasAVector` failed on the first sender rule. A community sender rule is only for a
+  sender that sends nothing but ads: on Android 15+ it also hides a redacted code. Give it a code or
+  bill vector from the same sender.
