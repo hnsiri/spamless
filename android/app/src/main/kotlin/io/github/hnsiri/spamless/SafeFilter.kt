@@ -18,27 +18,32 @@ object SafeFilter {
     // thread stays short, even for exponential patterns.
     internal val LENGTHS = generateSequence(8) { maxOf(it + 2, it * 6 / 5) }.takeWhile { it < Rules.MAX_BODY }.toList() + Rules.MAX_BODY
 
+    /** [decide] within [BUDGET_MS]: ALLOW unless a block rule decides. */
+    fun check(rules: List<Rule>, sender: String?, body: String?, onSlowRule: (Rule) -> Unit): Verdict =
+        if (decide(rules, sender, body, onSlowRule)?.action == Action.BLOCK) Verdict.BLOCK else Verdict.ALLOW
+
     /**
-     * Evaluates within [BUDGET_MS]. Any error or timeout allows the message. [onSlowRule] gets the rule
-     * that crashed, or that alone ran for half the budget; an overrun spread over many rules blames none.
+     * The rule that decides, within [BUDGET_MS]; any error or timeout returns null (allow). [onSlowRule] gets
+     * the rule that crashed, or that alone ran for half the budget; an overrun spread over many rules blames none.
+     * ponytail: in Test a message a timeout reads as "no rule matches"; the slow rule is disabled and the list shows it.
      */
-    fun check(rules: List<Rule>, sender: String?, body: String?, onSlowRule: (Rule) -> Unit): Verdict {
+    fun decide(rules: List<Rule>, sender: String?, body: String?, onSlowRule: (Rule) -> Unit): Rule? {
         val progress = Progress()
         return try {
-            pool.submit<Verdict> { evaluate(CompiledRules(rules), sender, body, progress) }.get(BUDGET_MS, MILLISECONDS)
+            pool.submit<Rule?> { decide(CompiledRules(rules), sender, body, progress) }.get(BUDGET_MS, MILLISECONDS)
         } catch (e: TimeoutException) {
             // ponytail: a timed-out ICU match can't be interrupted and keeps running to the end; the rule is disabled so it happens once
             val i = progress.index
             val ranMs = (System.nanoTime() - progress.since) / 1_000_000
             if (i >= 0 && ranMs >= BUDGET_MS / 2) report(onSlowRule, rules[i])
-            Verdict.ALLOW
+            null
         } catch (e: ExecutionException) {
             // The match threw (e.g. a stack overflow on long text): evaluation stopped on this rule.
             progress.index.let { if (it >= 0) report(onSlowRule, rules[it]) }
-            Verdict.ALLOW
+            null
         } catch (e: Throwable) {
             // Includes Errors such as OutOfMemoryError when no thread can be started.
-            Verdict.ALLOW
+            null
         }
     }
 

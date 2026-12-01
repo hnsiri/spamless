@@ -1,4 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Spamless</string>
+    <!-- In the share sheet, next to the app icon. -->
+    <string name="share_label">Block texts like this</string>
+
+    <!-- 1. Status -->
+    <string name="section_status">Status</string>
+    <string name="access_on">Notification access: on</string>
+    <string name="access_off">Notification access: off. Spamless can\'t hide spam until you turn it on.</string>
+    <string name="grant_access">Turn on access</string>
+    <string name="restricted_hint">If the switch is greyed out: Settings → Apps → Spamless → ⋮ → Allow restricted settings.</string>
+    <string name="watching">Watching: %1$s</string>
+    <string name="watching_none">Watching: no default messaging app is set.</string>
+
+    <!-- 2. Count -->
+    <string name="blocked_count">Blocked: %1$d</string>
+    <string name="reset_count">Reset count</string>
+    <string name="mark_read">Also mark hidden spam as read</string>
+    <string name="mark_read_hint">If a real message is hidden by mistake, it won\'t show as unread either.</string>
+
+    <!-- 3. My rules -->
+    <string name="section_rules">My rules</string>
+    <string name="rules_empty">No rules yet. Add words that only spam uses, or share a spam text to Spamless.</string>
+    <string name="action_block">Block</string>
+    <string name="action_allow">Allow</string>
+    <string name="field_body">message</string>
+    <string name="field_sender">sender</string>
+    <string name="whole_word_prefix">whole word · %1$s</string>
+    <string name="rule_disabled">%1$s (disabled: too slow)</string>
+    <string name="delete_rule">Delete rule %1$s</string>
+    <string name="new_rule">Words or pattern to match</string>
+    <string name="in_message">In the message</string>
+    <string name="in_sender">In the sender</string>
+    <string name="whole_word">Whole word</string>
+    <string name="add_rule">Add rule</string>
+    <string name="checking">Checking…</string>
+    <string name="error_too_slow">This pattern is too slow to check safely. Make it simpler, with fewer * and + signs.</string>
+    <string name="error_duplicate">You already have this rule.</string>
+    <string name="share_hint">Shorten it to the words that make this spam, then tap Add rule.</string>
+
+    <!-- 4. Test a message -->
+    <string name="section_test">Test a message</string>
+    <string name="test_sender">Sender (optional)</string>
+    <string name="test_message">Message</string>
+    <string name="test">Test</string>
+    <string name="test_empty">Type a message to test.</string>
+    <string name="test_hidden">Would be hidden, by this rule:\n%1$s</string>
+    <string name="test_shown_by">Would be shown, because of this rule:\n%1$s</string>
+    <string name="test_shown">Would be shown. No rule matches.</string>
+    <string name="test_contacts">Messages from your contacts are always shown.</string>
+
+    <!-- 5. Community lists -->
+    <string name="section_community">Community lists</string>
+    <string name="community_hint">Rules shared by other users. Tick the languages you get texts in.</string>
+    <string name="base_url">List address</string>
+    <string name="update">Update lists</string>
+    <string name="updating">Updating…</string>
+    <plurals name="list_status">
+        <item quantity="one">%1$d rule · updated %2$s</item>
+        <item quantity="other">%1$d rules · updated %2$s</item>
+    </plurals>
+    <string name="list_never">Tap Update lists to get community rules.</string>
+    <string name="list_error">Not updated: %1$s</string>
+    <string name="error_download">couldn\'t download the list. Check your connection and the list address.</string>
+    <string name="error_no_language">Tick at least one language first.</string>
 </resources>

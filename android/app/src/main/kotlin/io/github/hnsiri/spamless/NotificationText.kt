@@ -1,6 +1,7 @@
 package io.github.hnsiri.spamless
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.app.Person
 import android.os.Bundle
 
@@ -34,3 +35,7 @@ fun extractIncoming(n: Notification): Incoming? {
 
 /** The latest message's own time, or the notification's; it stays the same when the SMS app re-posts it. */
 fun messageTime(n: Notification): Long = lastMessage(n)?.getLong("time") ?: n.`when`
+
+/** The SMS app's own "mark as read" action on [n], or null if it has none. */
+fun markAsReadAction(n: Notification): PendingIntent? =
+    n.actions?.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ }?.actionIntent

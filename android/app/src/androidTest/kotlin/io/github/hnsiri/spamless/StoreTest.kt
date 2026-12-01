@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -93,5 +94,15 @@ class StoreTest {
         store.saveCommunity("en", listOf(rule("x")))
         assertTrue(store.communityUpdatedAt("en") > 0)
         assertEquals(Store.DEFAULT_BASE_URL, store.communityBaseUrl)
+    }
+
+    @Test fun markReadIsOffByDefault() = assertFalse(Store(context).markRead)
+
+    // Shared by the listener and Test a message. Disabling an allow rule would block the messages it protects.
+    @Test fun onlySlowBlockRulesAreDisabled() {
+        val store = Store(context)
+        store.onSlowRule(rule("slow allow", Action.ALLOW))
+        store.onSlowRule(rule("slow block"))
+        assertEquals(setOf("slow block"), store.disabledPatterns)
     }
 }

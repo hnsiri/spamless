@@ -92,3 +92,39 @@ object Rules {
         return Rule(action, field, pattern, note)
     }
 }
+
+// Whole word: no letter or mark may touch the match on either side. \b can't do this in Persian.
+const val WHOLE_WORD_START = "(^|[^\\p{L}\\p{M}])(?:"
+const val WHOLE_WORD_END = ")($|[^\\p{L}\\p{M}])"
+
+fun wholeWord(pattern: String): String = WHOLE_WORD_START + pattern + WHOLE_WORD_END
+
+private val LINK = Regex("(?i)(https?://|www\\.)\\S+")
+private const val SPECIAL = "\\.^$|?*+()[]{}"
+// Only what JDK `\s` matches; other spaces (e.g. no-break) stay literal so the pattern still matches its text.
+private const val SPACES = " \t\n\u000B\u000C\r"
+
+/**
+ * A block pattern suggested from a shared message: regex characters escaped, links → `\S+`, ASCII digit runs →
+ * `\d+`, whitespace runs other than one space → `\s+`. Capped at [Rules.MAX_PATTERN] on a token boundary.
+ */
+fun suggestPattern(text: String): String {
+    val s = text.trim().take(Rules.MAX_BODY)
+    val out = StringBuilder()
+    var i = 0
+    while (i < s.length) {
+        val c = s[i]
+        var end = i + 1
+        val token = LINK.matchAt(s, i)?.let { end = it.range.last + 1; "\\S+" } ?: when {
+            c in '0'..'9' -> { while (end < s.length && s[end] in '0'..'9') end++; "\\d+" }
+            c in SPACES -> { while (end < s.length && s[end] in SPACES) end++; if (end - i == 1 && c == ' ') " " else "\\s+" }
+            c in SPECIAL -> "\\$c"
+            // ponytail: other scripts' digits stay literal, so a new amount in them won't match
+            else -> { if (c.isHighSurrogate() && end < s.length && s[end].isLowSurrogate()) end++; s.substring(i, end) }
+        }
+        if (out.length + token.length > Rules.MAX_PATTERN) break
+        out.append(token)
+        i = end
+    }
+    return out.toString().trimEnd()
+}

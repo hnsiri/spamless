@@ -25,14 +25,13 @@ class SpamListener : NotificationListenerService() {
 
     private fun filter(key: String, time: Long, incoming: Incoming) {
         // ponytail: rules re-read and compiled per notification; cache if profiling shows cost
-        val verdict = SafeFilter.check(store.activeRules(), incoming.sender, incoming.body) { rule ->
-            // Never an allow rule: disabling it would block the messages it protects.
-            if (rule.action == Action.BLOCK) store.disablePattern(rule.pattern)
-        }
+        val verdict = SafeFilter.check(store.activeRules(), incoming.sender, incoming.body, store::onSlowRule)
         if (verdict != Verdict.BLOCK) return
         // The key is per conversation: don't cancel a newer message (maybe a code) that replaced this one.
         val live = getActiveNotifications(arrayOf(key))?.firstOrNull() ?: return
         if (messageTime(live.notification) != time) return
+        // Errors are ignored: the notification is still dismissed.
+        if (store.markRead) runCatching { markAsReadAction(live.notification)?.send() }
         cancelNotification(key)
         if (counted.add("$key@$time")) store.incrementBlocked()
     }

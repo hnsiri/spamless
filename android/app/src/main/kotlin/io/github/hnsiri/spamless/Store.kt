@@ -5,7 +5,8 @@ import java.util.Locale
 
 /** Settings, rules and the blocked count, in SharedPreferences "spamless". No message content is stored. */
 class Store(context: Context) {
-    private val prefs = context.getSharedPreferences("spamless", Context.MODE_PRIVATE)
+    // Internal so the screen can watch for changes; the listener service runs in the same process.
+    internal val prefs = context.getSharedPreferences("spamless", Context.MODE_PRIVATE)
 
     /** The stored list; none saved = empty; null = saved but no longer parses. */
     private fun read(key: String): List<Rule>? {
@@ -35,6 +36,11 @@ class Store(context: Context) {
             ?: setOf(Locale.getDefault().language.takeIf { it in LANGUAGES } ?: "en")
         set(value) = prefs.edit().putStringSet("languages", value).apply()
 
+    /** Also mark hidden spam as read. Off by default: a message hidden by mistake would then not show as unread. */
+    var markRead: Boolean
+        get() = prefs.getBoolean("mark_read", false)
+        set(value) = prefs.edit().putBoolean("mark_read", value).apply()
+
     val blockedCount: Int get() = prefs.getInt("blocked_count", 0)
 
     val disabledPatterns: Set<String> get() = prefs.getStringSet("disabled_patterns", null) ?: emptySet()
@@ -53,6 +59,11 @@ class Store(context: Context) {
     // commit, not apply: if this is lost, the slow rule times out again on every message.
     fun disablePattern(pattern: String) {
         prefs.edit().putStringSet("disabled_patterns", disabledPatterns + pattern).commit()
+    }
+
+    /** For [SafeFilter]'s slow-rule callback. Never an allow rule: disabling it would block the messages it protects. */
+    fun onSlowRule(rule: Rule) {
+        if (rule.action == Action.BLOCK) disablePattern(rule.pattern)
     }
 
     /** User rules plus every ticked list, minus disabled patterns. None if any of those lists is unreadable,

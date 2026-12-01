@@ -2,4 +2,6 @@
 <resources>
     <!-- Also in brand/logo.svg and the iOS icon (white on it: 5.47:1). -->
     <color name="brand">#0F766E</color>
+    <!-- Controls and headings; values-night lightens it for dark backgrounds. -->
+    <color name="accent">@color/brand</color>
 </resources>

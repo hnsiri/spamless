@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fitsSystemWindows pads the ScrollView for the system bars (edge-to-edge on Android 15+); the content's own
+     padding is on the inner layout, because fitsSystemWindows replaces the padding of the view it is set on. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
+
+        <!-- 1. Status -->
+        <TextView style="@style/Heading" android:text="@string/section_status" />
+        <TextView android:id="@+id/access" style="@style/Body" />
+        <Button
+            android:id="@+id/grant"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/grant_access" />
+        <TextView android:id="@+id/restricted" style="@style/Hint" android:text="@string/restricted_hint" />
+        <TextView android:id="@+id/watching" style="@style/Body" />
+
+        <!-- 2. Count -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/count"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large" />
+            <Button
+                android:id="@+id/reset"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/reset_count" />
+        </LinearLayout>
+        <Switch
+            android:id="@+id/markRead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/mark_read"
+            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+        <TextView style="@style/Hint" android:text="@string/mark_read_hint" />
+
+        <!-- 3. My rules -->
+        <TextView style="@style/Heading" android:text="@string/section_rules" />
+        <TextView android:id="@+id/rulesEmpty" style="@style/Hint" android:text="@string/rules_empty" />
+        <LinearLayout
+            android:id="@+id/rules"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+        <TextView style="@style/Label" android:labelFor="@+id/pattern" android:text="@string/new_rule" />
+        <EditText
+            android:id="@+id/pattern"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="text|textNoSuggestions"
+            android:minHeight="48dp" />
+        <TextView android:id="@+id/shareHint" style="@style/Hint" android:text="@string/share_hint" android:visibility="gone" />
+        <RadioGroup
+            android:id="@+id/action"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/block"
+            android:orientation="horizontal">
+            <RadioButton android:id="@+id/block" style="@style/Choice" android:text="@string/action_block" />
+            <RadioButton android:id="@+id/allow" style="@style/Choice" android:text="@string/action_allow" />
+        </RadioGroup>
+        <RadioGroup
+            android:id="@+id/field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/body"
+            android:orientation="horizontal">
+            <RadioButton android:id="@+id/body" style="@style/Choice" android:text="@string/in_message" />
+            <RadioButton android:id="@+id/sender" style="@style/Choice" android:text="@string/in_sender" />
+        </RadioGroup>
+        <CheckBox
+            android:id="@+id/wholeWord"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/whole_word" />
+        <Button
+            android:id="@+id/add"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/add_rule" />
+
+        <!-- 4. Test a message -->
+        <TextView style="@style/Heading" android:text="@string/section_test" />
+        <TextView style="@style/Label" android:labelFor="@+id/testSender" android:text="@string/test_sender" />
+        <EditText
+            android:id="@+id/testSender"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="text|textNoSuggestions"
+            android:minHeight="48dp" />
+        <TextView style="@style/Label" android:labelFor="@+id/testMessage" android:text="@string/test_message" />
+        <EditText
+            android:id="@+id/testMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minHeight="48dp" />
+        <Button
+            android:id="@+id/test"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/test" />
+        <TextView
+            android:id="@+id/testResult"
+            style="@style/Body"
+            android:accessibilityLiveRegion="polite"
+            android:textIsSelectable="true" />
+        <TextView style="@style/Hint" android:text="@string/test_contacts" />
+
+        <!-- 5. Community lists -->
+        <TextView style="@style/Heading" android:text="@string/section_community" />
+        <TextView style="@style/Hint" android:text="@string/community_hint" />
+        <LinearLayout
+            android:id="@+id/languages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:orientation="vertical" />
+        <TextView style="@style/Label" android:labelFor="@+id/baseUrl" android:text="@string/base_url" />
+        <EditText
+            android:id="@+id/baseUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textUri"
+            android:minHeight="48dp" />
+        <Button
+            android:id="@+id/update"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/update" />
+    </LinearLayout>
+</ScrollView>

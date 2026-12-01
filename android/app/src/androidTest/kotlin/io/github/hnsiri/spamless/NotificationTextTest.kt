@@ -1,7 +1,9 @@
 package io.github.hnsiri.spamless
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.app.Person
+import android.content.Intent
 import android.os.Parcel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -70,4 +72,22 @@ class NotificationTextTest {
     }
 
     @Test fun nothingReadableSkipped() = assertNull(extract(builder().build()))
+
+    private fun action(title: String, semantic: Int, pi: PendingIntent) =
+        Notification.Action.Builder(null, title, pi).setSemanticAction(semantic).build()
+    private fun intent(name: String) =
+        PendingIntent.getBroadcast(context, name.hashCode(), Intent(name), PendingIntent.FLAG_IMMUTABLE)
+
+    @Test fun findsMarkAsReadAmongActions() {
+        val read = intent("spamless.test.read")
+        val n = builder()
+            .addAction(action("Reply", Notification.Action.SEMANTIC_ACTION_REPLY, intent("spamless.test.reply")))
+            .addAction(action("Mark as read", Notification.Action.SEMANTIC_ACTION_MARK_AS_READ, read))
+            .build()
+        assertEquals(read, markAsReadAction(parcel(n)))
+    }
+    @Test fun noMarkAsReadActionIsNull() {
+        val n = builder().addAction(action("Reply", Notification.Action.SEMANTIC_ACTION_REPLY, intent("spamless.test.reply"))).build()
+        assertNull(markAsReadAction(parcel(n)))
+    }
 }

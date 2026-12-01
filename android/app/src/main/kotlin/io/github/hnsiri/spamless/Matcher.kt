@@ -24,18 +24,18 @@ class Progress {
     @Volatile var index = -1
 }
 
-/** Any allow rule matches → ALLOW; else any block rule matches → BLOCK; else ALLOW. Missing text never matches. */
-fun evaluate(compiled: CompiledRules, sender: String?, body: String?, progress: Progress? = null): Verdict {
+/** The first allow rule that matches; else the first block rule that matches; else null. Missing text never matches. */
+fun decide(compiled: CompiledRules, sender: String?, body: String?, progress: Progress? = null): Rule? {
     val text = body?.take(Rules.MAX_BODY)
-    fun matches(action: Action) = compiled.entries.any { e ->
-        if (e.rule.action != action) return@any false
-        val input = (if (e.rule.field == Field.SENDER) sender else text) ?: return@any false
+    fun first(action: Action) = compiled.entries.firstOrNull { e ->
+        if (e.rule.action != action) return@firstOrNull false
+        val input = (if (e.rule.field == Field.SENDER) sender else text) ?: return@firstOrNull false
         progress?.run { since = System.nanoTime(); index = e.index }
         e.pattern.matcher(input).find()
-    }
-    return when {
-        matches(Action.ALLOW) -> Verdict.ALLOW
-        matches(Action.BLOCK) -> Verdict.BLOCK
-        else -> Verdict.ALLOW
-    }
+    }?.rule
+    return first(Action.ALLOW) ?: first(Action.BLOCK)
 }
+
+/** Any allow rule matches → ALLOW; else any block rule matches → BLOCK; else ALLOW. */
+fun evaluate(compiled: CompiledRules, sender: String?, body: String?, progress: Progress? = null): Verdict =
+    if (decide(compiled, sender, body, progress)?.action == Action.BLOCK) Verdict.BLOCK else Verdict.ALLOW
