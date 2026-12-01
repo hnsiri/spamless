@@ -49,6 +49,10 @@ GitHub Actions.
 **Android**
 1. Become the default SMS app (e.g. fork Fossify Messages). Real blocking, but a full messenger to build and
    maintain, and users lose RCS. **Rejected:** too heavy.
+   - **Reconsidered 2026-12-01 and put off (owner):** keep Google Messages and add "mark spam as read".
+   - Revisit after the owner has used Task 7 on the phone for a week, if spam in the inbox still annoys.
+   - The comparison of QUIK and Fossify Messages, and what a fork would change, is in
+     `docs/research/2026-12-01-other-apps.md`.
 2. Read SMS via `RECEIVE_SMS`, have the user mute their messaging app, and re-post notifications for clean
    messages. **Rejected:** RCS messages would get no notification at all, it needs a Play-restricted
    permission, and it loses reply actions.
@@ -200,6 +204,14 @@ its own list and against all lists together.
   - on block, `cancelNotification(key)` and increment the counter, but only if the notification is still
     the message that was judged: the SMS app reuses one notification per conversation, and a newer message
     (maybe a code) may have replaced it while the check ran;
+  - **Mark spam as read (owner, 2026-12-01):** an opt-in switch, off by default, because a message hidden
+    by mistake would then not even show as unread.
+    - When it is on, before cancelling, the app sends the notification's own action whose
+      `semanticAction` is `SEMANTIC_ACTION_MARK_AS_READ`. A notification without one is just cancelled.
+    - Any error is ignored, and the notification is still dismissed.
+    - This is the most Android can do without becoming the messaging app: the message stays in the
+      inbox, read and silent. See `docs/research/2026-12-01-other-apps.md` for the messaging-app option
+      and why it was put off;
   - count each message once: Google Messages re-posts every open conversation when any SMS arrives;
   - if any stored list in use no longer parses, filter nothing: it may hold the allow rules the other
     lists' block rules need.
@@ -209,7 +221,7 @@ its own list and against all lists together.
 One screen, top to bottom:
 1. **Status:** whether notification access is granted (with a button to grant it), and which messaging app
    is being watched.
-2. **"Blocked: N"**, with Reset.
+2. **"Blocked: N"**, with Reset, and the "mark spam as read" switch.
 3. **My rules:** a list with delete, plus an add row (pattern, block/allow, sender/body, whole word).
 4. **Test a message:** a sender (optional) and a message box. It shows whether that message would be
    hidden, and which rule decided. It runs the same rules and time limit as the filter, stores nothing
@@ -218,7 +230,7 @@ One screen, top to bottom:
    this repo's raw `patterns/` folder), an Update button, and "N rules · updated <date>" per language.
 
 **Whole word and Test a message (owner, 2026-12-01).** Both are taken from Simply Filter SMS, which was
-reviewed together with Bouncer.
+reviewed together with Bouncer (notes in `docs/research/2026-12-01-other-apps.md`).
 - **Whole word:** the box wraps the pattern as `(^|[^\p{L}\p{M}])(?:<pattern>)($|[^\p{L}\p{M}])`, so a
   word only matches when no letter or mark touches it. «تور» then skips «فاکتور» and «موتور», and the same
   works for English. `\b` can't do this in Persian.
