@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Also in brand/logo.svg and the iOS icon (white on it: 5.47:1). -->
+    <color name="brand">#0F766E</color>
+</resources>

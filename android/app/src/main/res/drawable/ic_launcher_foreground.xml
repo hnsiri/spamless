@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- brand/logo.svg on the 108 dp canvas (viewport 1024). The glyph fits the 66 dp safe zone; the group
+     draws it at 0.8 so it doesn't crowd a round mask. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.8"
+        android:scaleY="0.8">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M 362 300 H 662 A 100 100 0 0 1 762 400 V 560 A 100 100 0 0 1 662 660 H 470 L 320 735 L 352 660 A 100 100 0 0 1 262 560 V 400 A 100 100 0 0 1 362 300 Z M 433.3 454.7 L 478 499.3 L 594.7 382.7 A 33 33 0 0 1 641.3 429.3 L 501.3 569.3 A 33 33 0 0 1 454.7 569.3 L 386.7 501.3 A 33 33 0 0 1 433.3 454.7 Z" />
+    </group>
+</vector>
