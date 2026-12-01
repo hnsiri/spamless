@@ -56,10 +56,10 @@ the iPhone filters SMS and iCloud Backup already restores app data to a new phon
 ## Named senders
 
 Iranian users complain about operator promo senders that arrive with English names: `HAMRAH AVAL`,
-`MCI Club`, `HamrahYar`, `MCI Packages`. A user sender rule (`^MCI Club$`) handles them in Spamless.
-These rules are not in the community lists: on Android 15+ a code from such a sender is redacted, and a
-sender rule would hide it. In Google Messages, "Block & report spam" on the conversation blocks the
-sender for real, so the spam never reaches the inbox. This was not yet tried with a named sender.
+`MCI Club`, `HamrahYar`, `MCI Packages`. The owner confirmed that all four send only marketing, so
+`fa.json` blocks them by sender. A sender rule would also hide a redacted Android 15+ code from that
+sender, which is why only ad-only senders qualify. Asking users to block them by hand in Google Messages
+was rejected (owner: the app exists so users don't have to).
 
 ## SpamBlocker's SMS Screening Protocol
 

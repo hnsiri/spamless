@@ -74,9 +74,10 @@ what is shared is the pattern file format plus a shared test-vector file rather 
   sender ID) and the message text.
 - Android 15+ redacts one-time-code notifications for third-party listeners. There is no public API to tell
   a redacted notification apart (checked against API 37, Task 5), so the placeholder text goes through the
-  rules like any message and matches no community rule (none of them is a sender rule). **Limit:** a
-  sender rule the user wrote still applies to a redacted code, because the code's text, which an allow
-  rule would match, is hidden.
+  rules like any message, and no community body rule matches it. **Limit:** a sender rule still
+  applies to a redacted code, because the code's text, which an allow rule would match, is hidden.
+  That's why a community list may block a sender only if that sender sends nothing but ads (see
+  "Named senders").
 - **Contacts are never filtered**, without `READ_CONTACTS`. Messaging apps attach a contacts URI
   (`content://com.android.contacts/…`) to the `MessagingStyle` Person of a saved sender, so Do Not Disturb
   can recognise them, and the listener skips those messages. This is verified on the owner's phone. If a
@@ -237,12 +238,15 @@ reviewed together with Bouncer (notes in `docs/research/2026-12-01-other-apps.md
   - It is stored as a plain pattern, so the rule format and iOS don't change.
   - The list shows a wrapped pattern as "whole word · <pattern>".
   - The 300-character limit counts the wrapper.
-- **Named senders:** to always hide or always show a sender such as `MCI Club`, `HamrahYar`,
-  `MCI Packages` or `HAMRAH AVAL` (operator promo senders that users complain about), the user adds a
-  sender rule like `^MCI Club$`. Test a message checks it.
-  - These stay **user** rules. The community lists keep no sender rules, because on Android 15+ a
+- **Named senders (owner, 2026-12-01):** users shouldn't have to block senders by hand.
+  - `fa.json` blocks the operator's ad senders `HAMRAH AVAL`, `MCI Club`, `HamrahYar` and
+    `MCI Packages`. They send only marketing (owner).
+  - A community sender rule is allowed only for a sender that sends nothing but ads. On Android 15+, a
     redacted code from that sender would be hidden (see "Constraints").
-  - Share carries no sender, so the user types the name as their phone shows it.
+  - Each sender rule has vectors: an ad that must be blocked, a code or bill from the same sender that
+    must stay allowed (the allow rules win wherever the text is readable), and near-miss names.
+  - Users can add their own sender rules (e.g. `^Some Shop$`), and Test a message checks them. Share
+    carries no sender, so the user types the name as their phone shows it.
 - **Not taken:**
   - background list updates, a report-spam server, cloud sync and analytics, which are non-goals or
     anti-goals here;

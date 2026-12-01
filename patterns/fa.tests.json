@@ -46,5 +46,15 @@
   { "sender": "+989100000008", "body": "باكو ٨ ميليون و كيش ٥ ميليون، فقط اين هفته", "expect": "block" },
   { "sender": "+989100000009", "body": "ابلاغیه الکترونیکی برای شما صادر شد. مشاهده در sana-eblagh.xyz/view", "expect": "block" },
   { "sender": "+989100000010", "body": "یارانه معیشتی شما واریز نشده، برای دریافت وارد yarane-pay.com/login شوید", "expect": "block" },
-  { "sender": "+989100000011", "body": "جریمه رانندگی معوقه دارید. پرداخت فوری: http://jarime-online.top/pay", "expect": "block" }
+  { "sender": "+989100000011", "body": "جریمه رانندگی معوقه دارید. پرداخت فوری: http://jarime-online.top/pay", "expect": "block" },
+  { "sender": "HAMRAH AVAL", "body": "مشترک گرامی، این هفته هدیه ویژه شما را از دست ندهید", "expect": "block" },
+  { "sender": "MCI Club", "body": "امتیازهای شما در باشگاه مشتریان آماده استفاده است", "expect": "block" },
+  { "sender": "HamrahYar", "body": "با همراه‌یار همیشه همراه شما هستیم", "expect": "block" },
+  { "sender": "MCI Packages", "body": "بسته اینترنت ماهانه با تخفیف ویژه، همین حالا فعال کنید", "expect": "block" },
+  { "sender": "mci club", "body": "سلام، یک پیام جدید از باشگاه دارید", "expect": "block" },
+  { "sender": "MCI Club", "body": "کد تایید شما: ۵۵۱۲ این کد را در اختیار دیگران قرار ندهید", "expect": "allow" },
+  { "sender": "HAMRAH AVAL", "body": "قبض میان‌دوره شما صادر شد. شناسه پرداخت: ۱۲۳۴۵۶", "expect": "allow" },
+  { "sender": "MCI", "body": "سلام، یک پیام جدید دارید", "expect": "allow" },
+  { "sender": "MCI Club Support", "body": "سلام، یک پیام جدید دارید", "expect": "allow" },
+  { "sender": "+989120000003", "body": "عضویت شما در MCI Club ثبت شد", "expect": "allow" }
 ]

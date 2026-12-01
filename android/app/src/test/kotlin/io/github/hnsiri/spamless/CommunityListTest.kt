@@ -120,10 +120,11 @@ class CommunityListTest {
     }
     // Every block rule is pinned by a vector in its own language, so breaking one fails a test.
     @Test fun everyBlockRuleHasAVector() = langs.forEach { l ->
-        val bodies = vectors(l).filter { it.getString("expect") == "block" }.map { it.getString("body") }
+        val blocked = vectors(l).filter { it.getString("expect") == "block" }
         rules(l).filter { it.action == Action.BLOCK }.forEach { r ->
             val p = java.util.regex.Pattern.compile(r.pattern, Rules.FLAGS)
-            assertTrue("$l: ${r.note ?: r.pattern}", bodies.any { p.matcher(it).find() })
+            val key = if (r.field == Field.SENDER) "sender" else "body"
+            assertTrue("$l: ${r.note ?: r.pattern}", blocked.any { v -> (v.opt(key) as? String)?.let { p.matcher(it).find() } == true })
         }
     }
 }

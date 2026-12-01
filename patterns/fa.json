@@ -17,6 +17,7 @@
     {"action": "block", "field": "body", "pattern": "([کك]اند[یي]دا|انتخابات[یي]|[کك]ارزار)[\\s\\S]{0,300}لغو[ \u200c]?(11|۱۱|١١)", "note": "ad: an ad word (election campaigns) + the ad opt-out tag لغو۱۱"},
     {"action": "block", "field": "body", "pattern": "[کك]د[ \u200c]?تخف[یي]ف[\\s\\S]{0,80}(تومان|٪|%|درصد)", "note": "ad: discount code + an amount or percent"},
     {"action": "block", "field": "body", "pattern": "(دب[یي]|آنتال[یي]ا|استانبول|تا[یي]لند|[کك][یي]ش|پو[کك]ت|با[کك]و|تفل[یي]س|گرجستان|ارمنستان|روس[یي]ه|ژاپن|مالز[یي]|پات[یي]ا)[ \u200c]?[0-9۰-۹٠-٩][\\s\\S]{0,80}(دب[یي]|آنتال[یي]ا|استانبول|تا[یي]لند|[کك][یي]ش|پو[کك]ت|با[کك]و|تفل[یي]س|گرجستان|ارمنستان|روس[یي]ه|ژاپن|مالز[یي]|پات[یي]ا)[ \u200c]?[0-9۰-۹٠-٩]", "note": "ad: tour price list (two destinations, each with a price)"},
-    {"action": "block", "field": "body", "pattern": "(ابلاغ[یي]ه|ثنا|[یي]ارانه|سهام[ \u200c]?عدالت|جر[یي]مه[ \u200c]?(رانندگ[یي]|خلاف)|[کك]ارت[ \u200c]?سوخت)[\\s\\S]{0,150}[a-z0-9-]+\\.(com|net|org|xyz|top|info|site|online|click|link|live|shop|me|ly|app)", "note": "scam: court notice, subsidy, fine or fuel card + a link outside .ir (government sites are .ir)"}
+    {"action": "block", "field": "body", "pattern": "(ابلاغ[یي]ه|ثنا|[یي]ارانه|سهام[ \u200c]?عدالت|جر[یي]مه[ \u200c]?(رانندگ[یي]|خلاف)|[کك]ارت[ \u200c]?سوخت)[\\s\\S]{0,150}[a-z0-9-]+\\.(com|net|org|xyz|top|info|site|online|click|link|live|shop|me|ly|app)", "note": "scam: court notice, subsidy, fine or fuel card + a link outside .ir (government sites are .ir)"},
+    {"action": "block", "field": "sender", "pattern": "^(hamrah ?aval|mci ?club|hamrah ?yar|mci ?packages)$", "note": "operator ad senders (Hamrah-e Aval / MCI); they send only marketing (owner, 2026-12-01)"}
   ]
 }
