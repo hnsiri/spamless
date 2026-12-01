@@ -3,7 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Lets the screen find the default SMS app's name. -->
+    <!-- Needed: without it, package visibility (API 30+) can make getDefaultSmsPackage return null, and the
+         listener would then filter nothing. Also lets the screen show the SMS app's name. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.SENDTO" />

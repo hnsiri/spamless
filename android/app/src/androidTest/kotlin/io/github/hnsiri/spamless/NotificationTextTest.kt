@@ -19,16 +19,17 @@ class NotificationTextTest {
     private fun person(name: String, uri: String? = null) = Person.Builder().setName(name).setUri(uri).build()
 
     // A listener gets the notification through a Parcel, where EXTRA_MESSAGES comes back as Parcelable[].
-    private fun extract(n: Notification): Incoming? {
+    private fun parcel(n: Notification): Notification {
         val p = Parcel.obtain()
         try {
             n.writeToParcel(p, 0)
             p.setDataPosition(0)
-            return extractIncoming(Notification.CREATOR.createFromParcel(p))
+            return Notification.CREATOR.createFromParcel(p)
         } finally {
             p.recycle()
         }
     }
+    private fun extract(n: Notification) = extractIncoming(parcel(n))
 
     private fun lastFrom(sender: Person?) = builder().setStyle(
         Notification.MessagingStyle(person("Me"))
@@ -60,6 +61,12 @@ class NotificationTextTest {
         assertTrue(extract(lastFrom(person("Alice", "content://com.android.contacts/contacts/lookup/abc/1")))!!.fromContact)
         assertFalse(extract(lastFrom(person("+15550001", "tel:+15550001")))!!.fromContact)
         assertFalse(extract(lastFrom(person("+15550001")))!!.fromContact)
+    }
+
+    // Identifies the message across the SMS app's re-posts of the notification.
+    @Test fun messageTimeIsTheLatestMessages() {
+        assertEquals(2L, messageTime(parcel(lastFrom(person("+15550001")).apply { `when` = 99 })))
+        assertEquals(42L, messageTime(parcel(builder().setWhen(42).setContentText("short").build())))
     }
 
     @Test fun nothingReadableSkipped() = assertNull(extract(builder().build()))

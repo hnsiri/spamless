@@ -142,3 +142,9 @@ Say "no findings" if there are none.
 - 2026-11-29 (Task 4): with no `\b` in Persian rules, a short ad word matches inside longer words: «تور»
   inside «فاکتور» and «موتور», «اقساط» in installment reminders, «پرواز» in ticket confirmations. Anchor short
   words with `(^|[^\u0600-\u06FF])`, prefer phrases, and add a near-miss allow vector for each.
+- 2026-12-01 (Task 5): Google Messages re-posts every open conversation's notification when any SMS
+  arrives, so per-posting logic runs many times per message. Key anything counted on the message's
+  own time, and run the listener end to end on the emulator (`cmd notification allow_listener`,
+  `adb emu sms send`); unit tests didn't show this.
+- 2026-12-01 (Task 5): `connectedDebugAndroidTest` uninstalls the app, wiping its data. Re-seed prefs
+  with `run-as … mkdir -p shared_prefs` after it, or the listener runs with no rules and allows all.

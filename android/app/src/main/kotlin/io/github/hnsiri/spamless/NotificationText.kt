@@ -9,13 +9,17 @@ data class Incoming(val sender: String?, val body: String?, val fromContact: Boo
 // Messaging apps put this URI on a saved contact's Person so that Do Not Disturb can recognise them.
 private const val CONTACTS_URI = "content://com.android.contacts/"
 
+// The typed getParcelable* overloads need API 33; minSdk is 28.
+// After the trip to the listener EXTRA_MESSAGES is a Parcelable[] whose items are Bundles.
+@Suppress("DEPRECATION")
+private fun lastMessage(n: Notification) = n.extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.lastOrNull() as? Bundle
+
 /** The latest incoming message in [n], or null to skip it (a group summary, the user's own reply, or no text). */
-@Suppress("DEPRECATION") // the typed getParcelable* overloads need API 33; minSdk is 28
+@Suppress("DEPRECATION")
 fun extractIncoming(n: Notification): Incoming? {
     if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
     val extras = n.extras
-    // After the trip to the listener this is a Parcelable[] whose items are Bundles.
-    val last = extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.lastOrNull() as? Bundle
+    val last = lastMessage(n)
     if (last != null) {
         val person = last.getParcelable<Person>("sender_person")
         // No sender means the user wrote it (an inline reply).
@@ -27,3 +31,6 @@ fun extractIncoming(n: Notification): Incoming? {
     val body = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()
     return if (sender == null && body == null) null else Incoming(sender, body)
 }
+
+/** The latest message's own time, or the notification's; it stays the same when the SMS app re-posts it. */
+fun messageTime(n: Notification): Long = lastMessage(n)?.getLong("time") ?: n.`when`

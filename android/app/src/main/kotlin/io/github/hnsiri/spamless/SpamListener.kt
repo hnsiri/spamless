@@ -18,19 +18,23 @@ class SpamListener : NotificationListenerService() {
             if (sbn.packageName != Telephony.Sms.getDefaultSmsPackage(this)) return
             val incoming = extractIncoming(sbn.notification) ?: return
             if (incoming.fromContact) return // contacts are never filtered
-            // `when` is the latest message's time, the same in every re-post of it.
-            val id = "${sbn.key}@${sbn.notification.`when`}"
-            worker.execute { runCatching { filter(sbn.key, id, incoming) } }
+            val time = messageTime(sbn.notification)
+            worker.execute { runCatching { filter(sbn.key, time, incoming) } }
         }
     }
 
-    private fun filter(key: String, id: String, incoming: Incoming) {
+    private fun filter(key: String, time: Long, incoming: Incoming) {
         // ponytail: rules re-read and compiled per notification; cache if profiling shows cost
-        val verdict = SafeFilter.check(store.activeRules(), incoming.sender, incoming.body) { store.disablePattern(it.pattern) }
-        if (verdict == Verdict.BLOCK) {
-            cancelNotification(key)
-            if (counted.add(id)) store.incrementBlocked()
+        val verdict = SafeFilter.check(store.activeRules(), incoming.sender, incoming.body) { rule ->
+            // Never an allow rule: disabling it would block the messages it protects.
+            if (rule.action == Action.BLOCK) store.disablePattern(rule.pattern)
         }
+        if (verdict != Verdict.BLOCK) return
+        // The key is per conversation: don't cancel a newer message (maybe a code) that replaced this one.
+        val live = getActiveNotifications(arrayOf(key))?.firstOrNull() ?: return
+        if (messageTime(live.notification) != time) return
+        cancelNotification(key)
+        if (counted.add("$key@$time")) store.incrementBlocked()
     }
 
     override fun onDestroy() {

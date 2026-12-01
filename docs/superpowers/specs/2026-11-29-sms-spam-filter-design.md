@@ -68,8 +68,11 @@ what is shared is the pattern file format plus a shared test-vector file rather 
 **Android**
 - The listener only sees what the notification exposes: the sender (contact name, number or alphanumeric
   sender ID) and the message text.
-- Android 15+ redacts one-time-code notifications for third-party listeners. These are treated as allow,
-  which also protects OTPs from bad patterns.
+- Android 15+ redacts one-time-code notifications for third-party listeners. There is no public API to tell
+  a redacted notification apart (checked against API 37, Task 5), so the placeholder text goes through the
+  rules like any message and matches no community rule (none of them is a sender rule). **Limit:** a
+  sender rule the user wrote still applies to a redacted code, because the code's text, which an allow
+  rule would match, is hidden.
 - **Contacts are never filtered**, without `READ_CONTACTS`. Messaging apps attach a contacts URI
   (`content://com.android.contacts/…`) to the `MessagingStyle` Person of a saved sender, so Do Not Disturb
   can recognise them, and the listener skips those messages. This is verified on the owner's phone. If a
@@ -122,7 +125,8 @@ what is shared is the pattern file format plus a shared test-vector file rather 
   3. **At filter time:** the body is truncated to 2000 chars.
      - Android runs the whole evaluation on a worker thread and waits ≤ 500 ms. The worker records which
        rule it is on and since when. On timeout it allows the message and disables that rule, but only
-       if that rule alone ran for half the budget; an overrun spread over many rules disables none (it
+       if it is a block rule and alone ran for half the budget (disabling an allow rule would block the
+       messages it protects; Task 5); an overrun spread over many rules disables none (it
        might be an allow rule). A match that crashes is allowed and its rule disabled too. The orphaned native match can't be killed and runs to completion on bounded
        input (`ponytail:` comment, accepted; layers 1–2 make it rare).
      - iOS uses `enumerateMatches` with `.reportProgress` and sets `stop` past the deadline, then allows.
@@ -188,8 +192,13 @@ its own list and against all lists together.
 - For each posted notification from that package:
   - extract the latest message (MessagingStyle `EXTRA_MESSAGES` last entry, falling back to
     `EXTRA_TITLE` / `EXTRA_TEXT` / `EXTRA_BIG_TEXT`);
-  - skip group summaries and redacted content;
-  - on block, `cancelNotification(key)` and increment the counter.
+  - skip group summaries and the user's own replies (redacted content can't be detected; see above);
+  - on block, `cancelNotification(key)` and increment the counter, but only if the notification is still
+    the message that was judged: the SMS app reuses one notification per conversation, and a newer message
+    (maybe a code) may have replaced it while the check ran;
+  - count each message once: Google Messages re-posts every open conversation when any SMS arrives;
+  - if any stored list in use no longer parses, filter nothing: it may hold the allow rules the other
+    lists' block rules need.
 - Storage: `SharedPreferences` (user rules JSON, community file and date, URL, toggle, count).
 - Network: `HttpURLConnection`.
 

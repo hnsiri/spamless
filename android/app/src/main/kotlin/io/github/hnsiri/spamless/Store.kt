@@ -7,9 +7,14 @@ import java.util.Locale
 class Store(context: Context) {
     private val prefs = context.getSharedPreferences("spamless", Context.MODE_PRIVATE)
 
+    /** The stored list; none saved = empty; null = saved but no longer parses. */
+    private fun read(key: String): List<Rule>? {
+        val json = prefs.getString(key, null) ?: return emptyList()
+        return runCatching { Rules.parseList(json) }.getOrNull()
+    }
+
     // A stored list that no longer parses reads as no rules: fail open.
-    private fun rules(key: String): List<Rule> =
-        prefs.getString(key, null)?.let { runCatching { Rules.parseList(it) }.getOrNull() } ?: emptyList()
+    private fun rules(key: String): List<Rule> = read(key) ?: emptyList()
 
     var userRules: List<Rule>
         get() = rules("user_rules")
@@ -26,14 +31,13 @@ class Store(context: Context) {
 
     /** Ticked community lists; empty = off. Unset (first run): the phone's language if offered, else English. */
     var languages: Set<String>
-        get() = prefs.getStringSet("languages", null)?.toSet()
+        get() = prefs.getStringSet("languages", null)
             ?: setOf(Locale.getDefault().language.takeIf { it in LANGUAGES } ?: "en")
         set(value) = prefs.edit().putStringSet("languages", value).apply()
 
     val blockedCount: Int get() = prefs.getInt("blocked_count", 0)
 
-    // Copied: SharedPreferences skips a write when given back the same Set it returned.
-    val disabledPatterns: Set<String> get() = prefs.getStringSet("disabled_patterns", null)?.toSet() ?: emptySet()
+    val disabledPatterns: Set<String> get() = prefs.getStringSet("disabled_patterns", null) ?: emptySet()
 
     fun saveCommunity(lang: String, rules: List<Rule>) {
         prefs.edit()
@@ -51,9 +55,13 @@ class Store(context: Context) {
         prefs.edit().putStringSet("disabled_patterns", disabledPatterns + pattern).commit()
     }
 
+    /** User rules plus every ticked list, minus disabled patterns. None if any of those lists is unreadable,
+     *  because it may hold the allow rules that the others' block rules need. */
     fun activeRules(): List<Rule> {
+        val keys = listOf("user_rules") + languages.map { "community_rules_$it" }
+        val all = keys.flatMap { read(it) ?: return emptyList() }
         val off = disabledPatterns
-        return (userRules + languages.flatMap(::communityRules)).filter { it.pattern !in off }
+        return all.filter { it.pattern !in off }
     }
 
     companion object {

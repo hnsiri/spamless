@@ -42,20 +42,41 @@ class StoreTest {
         assertEquals(emptyList<Rule>(), store.activeRules())
     }
 
+    // The user's own allow rules may be in the unreadable list, so the readable block rules must not run alone.
+    @Test fun anyUnreadableListTurnsFilteringOff() {
+        val store = Store(context)
+        store.saveCommunity("en", listOf(rule("english")))
+        store.languages = setOf("en")
+        prefs.edit().putString("user_rules", "<html>").commit()
+        assertEquals(emptyList<Rule>(), store.activeRules())
+        store.userRules = listOf(rule("mine"))
+        prefs.edit().putString("community_rules_fa", "{").commit()
+        assertEquals(listOf(rule("mine"), rule("english")), store.activeRules()) // fa isn't ticked
+        store.languages = setOf("en", "fa")
+        assertEquals(emptyList<Rule>(), store.activeRules())
+    }
+
     @Test fun disabledPatternsAreWrittenToDisk() {
         val store = Store(context)
         store.disablePattern("a")
         store.disablePattern("b")
         assertEquals(setOf("a", "b"), store.disabledPatterns)
-        // The returned set must be copied before adding, or the write is skipped; read the file itself.
+        // Read the file itself: the in-memory cache would show the set even if it was never written.
         val xml = File(context.dataDir, "shared_prefs/spamless.xml").readText()
         assertTrue(xml, xml.contains(">a<") && xml.contains(">b<"))
     }
 
     @Test fun languagesDefaultToPhoneLanguageOrEnglish() {
         val store = Store(context)
-        val phone = Locale.getDefault().language
-        assertEquals(setOf(if (phone in Store.LANGUAGES) phone else "en"), store.languages)
+        val phone = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("fa"))
+            assertEquals(setOf("fa"), store.languages)
+            Locale.setDefault(Locale.GERMAN) // no German list
+            assertEquals(setOf("en"), store.languages)
+        } finally {
+            Locale.setDefault(phone)
+        }
         store.languages = emptySet()
         assertEquals(emptySet<String>(), store.languages)
     }
