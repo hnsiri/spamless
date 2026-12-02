@@ -224,7 +224,8 @@ none of its extra features (AI filtering, block-all-links, countries, folders).
   - **Your rules:** Block list and Allow list, each with its rule count;
   - **Shared lists:** how many are on and when they were last updated;
   - **Tools:** Test a message; on Android also **Also mark hidden spam as read** (a switch).
-- **Block list / Allow list:** the rules, with a note where a rule has one. Delete with a swipe (iOS) or a long press
+- **Block list / Allow list:** the rules, with a note where a rule has one. A sender rule is labelled "In the
+  sender" (Task 9), or it would read like a message rule. Delete with a swipe (iOS) or a long press
   (Android). **+** opens Add.
 - **Add** (a sheet on iOS, a dialog-style screen on Android):
   - the text;

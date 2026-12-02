@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A floating window: it shrinks or moves for the keyboard, so the content scrolls. -->
+<!-- tools:ignore: lint doesn't read styles; RowIcon/Chevron are hidden from TalkBack, Field turns off autofill. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="Autofill"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="20dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/LargeTitle"
+            android:paddingTop="0dp"
+            android:textSize="28sp" />
+        <TextView android:id="@+id/shareHint" style="@style/Footer" android:text="@string/share_hint" android:visibility="gone" />
+
+        <TextView style="@style/SectionHeader" android:layout_marginTop="16dp" android:labelFor="@+id/text" android:text="@string/text" />
+        <LinearLayout style="@style/Card">
+            <EditText
+                android:id="@+id/text"
+                style="@style/Field"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:maxLines="5" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/error"
+            style="@style/Footer"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/error"
+            android:visibility="gone" />
+
+        <TextView style="@style/SectionHeader" android:text="@string/match" />
+        <RadioGroup android:id="@+id/match" style="@style/SegmentTrack">
+            <RadioButton android:id="@+id/contains" style="@style/Segment" android:text="@string/match_contains" />
+            <RadioButton android:id="@+id/wholeWord" style="@style/Segment" android:text="@string/match_whole_word" />
+            <RadioButton android:id="@+id/pattern" style="@style/Segment" android:text="@string/match_pattern" />
+        </RadioGroup>
+        <TextView android:id="@+id/matchHint" style="@style/Footer" />
+
+        <TextView style="@style/SectionHeader" android:text="@string/look_in" />
+        <RadioGroup android:id="@+id/field" style="@style/SegmentTrack">
+            <RadioButton android:id="@+id/body" style="@style/Segment" android:text="@string/field_body" />
+            <RadioButton android:id="@+id/sender" style="@style/Segment" android:text="@string/field_sender" />
+        </RadioGroup>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center_vertical|end"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+            <Button android:id="@+id/cancel" style="@style/TextButton" android:text="@string/cancel" />
+            <Button
+                android:id="@+id/add"
+                style="@style/FilledButton"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="8dp"
+                android:minWidth="120dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/add" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

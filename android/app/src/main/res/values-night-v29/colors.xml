@@ -3,4 +3,21 @@
     <!-- v29: the theme is DayNight only from Android 10; on 9 it stays light, where this teal is too pale. -->
     <!-- Brand teal is ~3.4:1 on a near-black surface; this lighter teal is ~10:1 on #121212. -->
     <color name="accent">#2DD4BF</color>
+    <!-- White on this light teal is under 2:1; black is about 11:1. -->
+    <color name="on_accent">#000000</color>
+
+    <color name="window_bg">#000000</color>
+    <color name="card_bg">#1C1C1E</color>
+    <color name="text">#FFFFFF</color>
+    <!-- 5.9:1 on a card. -->
+    <color name="text_secondary">#98989F</color>
+    <color name="divider">#38383A</color>
+    <color name="segment_track">#2C2C2E</color>
+    <color name="disabled_bg">#3A3A3C</color>
+    <color name="error">#F87171</color>
+
+    <color name="icon_block">#F87171</color>
+    <color name="icon_allow">#4ADE80</color>
+    <color name="icon_lists">#60A5FA</color>
+    <color name="icon_test">#A78BFA</color>
 </resources>

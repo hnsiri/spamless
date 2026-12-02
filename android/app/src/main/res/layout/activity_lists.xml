@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tools:ignore: lint doesn't read styles; RowIcon/Chevron are hidden from TalkBack, Field turns off autofill. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="Autofill"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="32dp">
+
+        <include layout="@layout/top_bar" />
+
+        <TextView style="@style/SectionHeader" android:layout_marginTop="16dp" android:text="@string/languages" />
+        <!-- A switch and a status line per language; filled in code. -->
+        <LinearLayout android:id="@+id/languages" style="@style/Card" />
+        <TextView style="@style/Footer" android:text="@string/lists_hint" />
+
+        <TextView style="@style/SectionHeader" android:labelFor="@+id/baseUrl" android:text="@string/base_url" />
+        <LinearLayout style="@style/Card">
+            <EditText android:id="@+id/baseUrl" style="@style/Field" android:inputType="textUri" />
+        </LinearLayout>
+        <TextView style="@style/Footer" android:text="@string/base_url_hint" />
+
+        <Button
+            android:id="@+id/update"
+            style="@style/FilledButton"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginEnd="16dp"
+            android:text="@string/update" />
+    </LinearLayout>
+</ScrollView>

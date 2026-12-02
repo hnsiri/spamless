@@ -1,7 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Day colours. values-night-v29 has the dark ones (Android 10+; on 9 the app stays light). -->
 <resources>
     <!-- Also in brand/logo.svg and the iOS icon (white on it: 5.47:1). -->
     <color name="brand">#0F766E</color>
-    <!-- Controls and headings; values-night lightens it for dark backgrounds. -->
+    <!-- Switches, buttons and the selected segment; values-night lightens it for dark backgrounds. -->
     <color name="accent">@color/brand</color>
+    <!-- Text on an accent fill: white on teal is 5.47:1. -->
+    <color name="on_accent">#FFFFFF</color>
+
+    <!-- The grouped-list look: cards on a grey window. -->
+    <color name="window_bg">#F2F2F7</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="text">#000000</color>
+    <!-- 5.2:1 on a card, 4.7:1 on the window. -->
+    <color name="text_secondary">#6C6C70</color>
+    <color name="divider">#C6C6C8</color>
+    <color name="segment_track">#E3E3E8</color>
+    <color name="disabled_bg">#D1D1D6</color>
+    <!-- 5.8:1 on the window, where errors show. -->
+    <color name="error">#B91C1C</color>
+
+    <!-- Row icons, each at least 3:1 on a card. -->
+    <color name="icon_block">#DC2626</color>
+    <color name="icon_allow">#15803D</color>
+    <color name="icon_lists">#2563EB</color>
+    <color name="icon_test">#7C3AED</color>
 </resources>

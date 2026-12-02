@@ -102,6 +102,56 @@ fun wholeWord(pattern: String): String = WHOLE_WORD_START + pattern + WHOLE_WORD
 
 private val LINK = Regex("(?i)(https?://|www\\.)\\S+")
 private const val SPECIAL = "\\.^$|?*+()[]{}"
+
+/** How Add turns the typed text into a pattern. */
+enum class Match { CONTAINS, WHOLE_WORD, PATTERN }
+
+const val TEXT_EMPTY = "The text is empty."
+const val TEXT_TOO_LONG = "The text is too long. Make it shorter."
+
+/** Every regex character gets a `\`, not `\Q…\E`, so [describe] can undo it (and ICU reads it the same). */
+private fun escape(text: String) = buildString { for (c in text) { if (c in SPECIAL) append('\\'); append(c) } }
+
+/** The text back from an [escape]d pattern, or null if the pattern is anything else. */
+private fun unescape(pattern: String): String? {
+    val out = StringBuilder()
+    var i = 0
+    while (i < pattern.length) {
+        var c = pattern[i]
+        if (c == '\\') {
+            c = pattern.getOrNull(++i)?.takeIf { it in SPECIAL } ?: return null
+        } else if (c in SPECIAL) return null
+        out.append(c)
+        i++
+    }
+    return out.toString()
+}
+
+fun buildPattern(text: String, match: Match): String = when (match) {
+    Match.CONTAINS -> escape(text)
+    Match.WHOLE_WORD -> wholeWord(escape(text))
+    Match.PATTERN -> text
+}
+
+/** For display: a Contains or Whole word pattern gives back its text; anything else is PATTERN and the pattern. */
+fun describe(pattern: String): Pair<Match, String> {
+    if (pattern.startsWith(WHOLE_WORD_START) && pattern.endsWith(WHOLE_WORD_END) &&
+        pattern.length >= WHOLE_WORD_START.length + WHOLE_WORD_END.length) {
+        unescape(pattern.removeSurrounding(WHOLE_WORD_START, WHOLE_WORD_END))?.let { return Match.WHOLE_WORD to it }
+    }
+    return unescape(pattern)?.let { Match.CONTAINS to it } ?: (Match.PATTERN to pattern)
+}
+
+/** The rule Add would save, or why not. The text is trimmed; Pattern is validated as typed, the others as built. */
+fun ruleFromInput(text: String, match: Match, action: Action, field: Field): Pair<Rule?, String?> {
+    val t = text.trim()
+    if (match != Match.PATTERN) {
+        if (t.isEmpty()) return null to TEXT_EMPTY
+        if (buildPattern(t, match).length > Rules.MAX_PATTERN) return null to TEXT_TOO_LONG
+    }
+    val rule = Rule(action, field, buildPattern(t, match))
+    return Rules.validate(rule)?.let { null to it } ?: (rule to null)
+}
 // Only what JDK `\s` matches; other spaces (e.g. no-break) stay literal so the pattern still matches its text.
 private const val SPACES = " \t\n\u000B\u000C\r"
 

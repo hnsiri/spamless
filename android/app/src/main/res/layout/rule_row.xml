@@ -1,24 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Not tappable; a long press asks to delete, like the delete button. gravity="left": a Persian rule lines up
+     with the English ones. The app has no supportsRtl, so Android ignores textDirection and textAlignment. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:minHeight="48dp"
-    android:orientation="horizontal">
-    <TextView
-        android:id="@+id/ruleText"
+    tools:ignore="RtlHardcoded"
+    style="@style/Row"
+    android:paddingEnd="4dp"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:longClickable="true">
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
-    <!-- contentDescription is set in code: it names the rule. -->
+        android:orientation="vertical"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+        <TextView
+            android:id="@+id/ruleText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="left"
+            android:textColor="@color/text"
+            android:textSize="17sp" />
+        <TextView android:id="@+id/ruleDetail" style="@style/RowDetail" android:gravity="left" />
+    </LinearLayout>
     <ImageButton
         android:id="@+id/ruleDelete"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:src="@android:drawable/ic_menu_delete"
-        android:tint="?android:attr/textColorSecondary"
-        tools:ignore="ContentDescription" />
+        android:contentDescription="@string/delete_rule"
+        android:src="@drawable/ic_delete"
+        android:tint="@color/text_secondary" />
 </LinearLayout>

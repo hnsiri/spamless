@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tools:ignore: lint doesn't read styles; RowIcon/Chevron are hidden from TalkBack, Field turns off autofill. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="ContentDescription,Autofill,UseCompoundDrawables"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="32dp">
+
+        <include layout="@layout/top_bar" />
+
+        <TextView style="@style/SectionHeader" android:layout_marginTop="16dp" android:labelFor="@+id/sender" android:text="@string/test_sender" />
+        <LinearLayout style="@style/Card">
+            <EditText
+                android:id="@+id/sender"
+                style="@style/Field"
+                android:inputType="text|textNoSuggestions" />
+        </LinearLayout>
+
+        <TextView style="@style/SectionHeader" android:labelFor="@+id/message" android:text="@string/test_message" />
+        <LinearLayout style="@style/Card">
+            <EditText
+                android:id="@+id/message"
+                style="@style/Field"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:minLines="3"
+                android:gravity="top|start" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/error"
+            style="@style/Footer"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/error"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/run"
+            style="@style/FilledButton"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginEnd="16dp"
+            android:text="@string/test" />
+
+        <LinearLayout
+            android:id="@+id/resultCard"
+            style="@style/Card"
+            android:layout_marginTop="24dp"
+            android:visibility="gone">
+            <LinearLayout style="@style/Row">
+                <ImageView android:id="@+id/resultIcon" style="@style/RowIcon" />
+                <TextView
+                    android:id="@+id/result"
+                    style="@style/RowLabel"
+                    android:accessibilityLiveRegion="polite"
+                    android:gravity="left"
+                    tools:ignore="RtlHardcoded" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView style="@style/Footer" android:layout_marginTop="8dp" android:text="@string/test_contacts" />
+    </LinearLayout>
+</ScrollView>

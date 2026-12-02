@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The framework has no DayNight dialog theme, so the dark one is picked here. -->
+    <style name="BaseDialog" parent="@android:style/Theme.DeviceDefault.Dialog.NoActionBar.MinWidth" />
+    <style name="BaseAlert" parent="@android:style/Theme.DeviceDefault.Dialog.Alert" />
+</resources>

@@ -12,7 +12,7 @@ Hides spam text messages. Free, private, works offline.
   shared list has rules that let login and verification codes through.
 - It counts how much spam it has caught.
 
-<p align="center"><img src="docs/images/main.png" width="270" alt="The Spamless screen: notification access is on, 2 texts blocked, and one rule of your own"></p>
+<p align="center"><img src="docs/images/main.png" width="270" alt="The Spamless home screen: notification access is on, 12 texts blocked, your Block and Allow lists, and the shared lists"></p>
 
 ## How it works
 
@@ -47,20 +47,28 @@ You need Android 9 or newer.
 
    <img src="docs/images/access.png" width="270" alt="Android's notification access settings, with Spamless allowed">
 
-5. Back in Spamless, tick the languages you get texts in, then tap **Update lists**.
+5. Back in Spamless, tap **Shared lists**, turn on the languages you get texts in, then tap **Update lists**.
 
 That's it. Spamless now works in the background.
 
 ## Tips
 
+- **Add your own rules:** tap **Block list** (or **Allow list**), then **+**. Type a word or phrase and
+  choose how it matches:
+  - **Contains** finds it anywhere, even inside a longer word.
+  - **Whole word** finds it only on its own, so "tour" doesn't match "detour".
+  - **Pattern** is for people who know regular expressions.
+
+  <img src="docs/images/rules.png" width="270" alt="The Block list: a phrase, a whole word, a sender, a Persian phrase and a pattern">
+
 - **Spam got through?** Long-press it in your messaging app, tap **Share**, and pick **Block texts like
   this**. Spamless opens with a rule made from the text. Shorten it to the words that make it spam, then
-  tap **Add rule**.
+  tap **Add**.
 
   <img src="docs/images/share.png" width="270" alt="Spamless with a rule filled in from a shared text, ready to shorten">
 
-- **Not sure a rule is right?** Type a message into **Test a message** to see whether it would be hidden,
-  and which rule decided.
+- **Not sure a rule is right?** Tap **Test a message** and type a text to see whether it would be
+  blocked, and which rule decided.
 - **Spam still shows as unread?** Spamless removes the alert, but the text stays unread in your messaging
   app. Turn on **Also mark hidden spam as read** if you prefer. If a real text is ever hidden by mistake,
   it won't show as unread either.
