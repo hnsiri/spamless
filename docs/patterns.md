@@ -36,7 +36,8 @@ block rules. The user's rules and every ticked language's list are judged togeth
 language's vectors are also checked against all lists at once.
 
 The filter **fails open**: an error, a timeout or anything unreadable means the message is shown.
-Messages from the phone's contacts are never checked.
+Messages from the phone's contacts are never checked, when the messaging app marks them as contacts
+(Google Messages does).
 
 ## Limits
 
@@ -89,13 +90,13 @@ Write patterns so that they are fast on every phone:
 
 For Persian (and other non-Latin scripts), don't use `\b`, `\w`, `\d` or `\s`; Android's and iOS's regex
 engines treat non-ASCII text differently there. Write `[یي]` and `[کك]` for the letters that come in
-Arabic and Persian forms, `[ ‌]?` between word parts, `[0-9۰-۹٠-٩]` for digits, and `[\s\S]{0,N}`
-for a gap across lines. Short words match inside longer ones, so anchor them with `(^|[^؀-ۿ])`
+Arabic and Persian forms, `[ \u200c]?` between word parts, `[0-9۰-۹٠-٩]` for digits, and `[\s\S]{0,N}`
+for a gap across lines. Short words match inside longer ones, so anchor them with `(^|[^\u0600-\u06FF])`
 and prefer phrases.
 
 **A new language** is a new file pair, plus its code in `Store.LANGUAGES`
-(`android/app/src/main/kotlin/io/github/hnsiri/spamless/Store.kt`) and in the
-`CommunityListTest.languages` check, which pins the exact set of lists.
+(`android/app/src/main/kotlin/io/github/hnsiri/spamless/Store.kt`) and in the `languages` checks of
+`CommunityListTest` and `CommunityVectorsDeviceTest`, which pin the exact set of lists.
 
 ## CI checks on a pull request
 
@@ -128,7 +129,7 @@ texts, which is why every block rule also has near-miss vectors.
 
 **Persian (`fa.json`)** has no public dataset with a license that allows this use. It was made from a
 privately lent SMS backup, processed only on the developer's machine: nothing from it is committed, and
-the vectors are invented. Messages from contacts and sent messages blocked: 0 of 2,777.
+the vectors are invented. Messages from contacts and sent messages blocked: 0 of 2,777 (measured with its first 16 rules).
 
 ### Re-running the false-positive check
 
@@ -159,7 +160,8 @@ When you add block rules, check them against real non-spam messages. Never commi
    ```
 
 3. In `android/`, run
-   `HAM_FILE=/full/path/ham.txt ./gradlew testDebugUnitTest --tests '*FalsePositiveCheck' -i`.
+   `HAM_FILE=/full/path/ham.txt ./gradlew testDebugUnitTest --tests '*FalsePositiveCheck' -i --rerun-tasks`
+   (Gradle doesn't know about the ham file, so without `--rerun-tasks` a second run may skip the test).
    It prints each blocked message. Tighten the rule that blocked it, or, if the "non-spam" message is
    really spam, say so in the pull request.
 4. Delete the file.

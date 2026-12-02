@@ -19,7 +19,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v6
+      # Third-party action in the job that holds the signing key: pinned to a commit.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: Build the signed APK
         env:
           KEYSTORE_BASE64: ${{ secrets.SPAMLESS_KEYSTORE_BASE64 }}
@@ -30,7 +31,7 @@ jobs:
           export SPAMLESS_KEYSTORE="$RUNNER_TEMP/release.jks"
           echo "$KEYSTORE_BASE64" | base64 -d > "$SPAMLESS_KEYSTORE"
           test -s "$SPAMLESS_KEYSTORE" || { echo "Secret SPAMLESS_KEYSTORE_BASE64 is missing"; exit 1; }
-          ./gradlew assembleRelease -PversionName="${GITHUB_REF_NAME#v}"
+          ./gradlew testDebugUnitTest assembleRelease -PversionName="${GITHUB_REF_NAME#v}"
           rm "$SPAMLESS_KEYSTORE"
       - name: Verify, check size, rename
         run: |

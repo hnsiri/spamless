@@ -6,10 +6,10 @@ Hides spam text messages. Free, private, works offline.
 
 ## What it does
 
-- Spamless quietly removes the alerts (notifications) for spam texts, so they don't clutter your screen.
+- Spamless removes the alerts (notifications) for spam texts, so they don't pile up on your screen.
 - Your messages stay in your messaging app. Spamless never deletes anything.
-- Texts from your contacts are never hidden. The shared list has rules that let login and verification
-  codes through.
+- Texts from your contacts are never hidden (in Google Messages and most other messaging apps). The
+  shared list has rules that let login and verification codes through.
 - It counts how much spam it has caught.
 
 <p align="center"><img src="docs/images/main.png" width="270" alt="The Spamless screen: notification access is on, 2 texts blocked, and one rule of your own"></p>
@@ -31,9 +31,13 @@ You need Android 9 or newer.
    the file whose name starts with `spamless` and ends in `.apk`. That's the app.
 2. Open the downloaded file. If your phone asks, allow your browser (or Files app) to install apps, then
    tap **Install**.
-3. In some countries, Android warns that the developer isn't verified by Google. You can still install it:
-   - turn on Google's "advanced" option for installing apps. Android asks you to wait 24 hours, once;
-   - or ask a technically minded friend to install it from a computer (the steps are in
+3. In some countries, Android blocks apps whose developer isn't verified by Google, and Spamless isn't.
+   You can still install it in one of two ways:
+   - Google's "advanced flow": turn on **Developer options** (**Settings → About phone**, tap **Build
+     number** seven times), then follow the steps Android shows. You restart the phone, wait one day,
+     confirm with your PIN, and then tap **Install anyway**. Google
+     [describes it here](https://android-developers.googleblog.com/2026/03/android-developer-verification.html).
+   - Or ask a technically minded friend to install it from a computer (the steps are in
      [docs/development.md](docs/development.md#install-from-a-computer)).
 4. Open **Spamless** and tap **Turn on access**. Find Spamless in the list and switch it on.
 
@@ -63,7 +67,7 @@ That's it. Spamless now works in the background.
 - **Spamless stopped working?** Some phones (Xiaomi, Huawei, Samsung and others) close apps in the
   background to save battery. Go to **Settings → Apps → Spamless → Battery** (the names vary
   by phone) and choose **Unrestricted**.
-- On some phones, spam may show for a moment before Spamless removes it.
+- Spamless removes a spam alert right after it arrives, so you may still hear it, or see it for a moment.
 
 ## Install on iPhone
 

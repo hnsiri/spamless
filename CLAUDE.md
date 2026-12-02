@@ -174,3 +174,12 @@ Say "no findings" if there are none.
 - 2026-12-01 (Task 7): on-device stress strings must not grow casually. Persian units made an English
   community rule with `\b` exceed 100 ms on CI's Android 14 emulator (local Android 13 passed), which
   would reject the whole list on a slow phone. Check `CommunityVectorsDeviceTest` in CI before relying on it.
+- 2026-12-02 (Task 8): `keytool`'s default PKCS12 keystore uses the store password for the key (it ignores
+  `-keypass`), so `SPAMLESS_KEY_PASSWORD` must equal `SPAMLESS_KEYSTORE_PASSWORD`.
+- 2026-12-02 (Task 8): GitHub runners have several build-tools, so `build-tools/*/apksigner` expands to many
+  paths. Pick one with `ls -d … | sort -V | tail -1`. Dry-run a workflow's shell lines locally (in `bash`,
+  not zsh: an unquoted `$G` with flags doesn't split in zsh) before the first tag.
+- 2026-12-02 (Task 8): `wm size` on the running `pos33` emulator froze System UI ("isn't responding"); tap
+  Close app and it recovers. Run `wm size reset` before `adb emu kill`, or the AVD keeps the size.
+- 2026-12-02 (Task 8): the Write tool turns `\u200c`-style escapes in text into the real characters, so a
+  doc meant to show `[ \u200c]?` showed an invisible ZWNJ. Write escapes in docs with a script and grep them.

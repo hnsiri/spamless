@@ -20,7 +20,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew testDebugUnitTest assembleDebug
+      - run: ./gradlew testDebugUnitTest assembleDebug assembleRelease
+      - name: Release APK is at most 1 MB
+        run: test $(stat -c%s app/build/outputs/apk/release/app-release-unsigned.apk) -le 1048576 || { echo "APK too big"; exit 1; }
       - uses: actions/upload-artifact@v7
         with:
           name: app-debug
