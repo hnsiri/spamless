@@ -111,5 +111,6 @@ app's rules and count.
 
 ## iOS
 
-Not built yet. It will be a SwiftUI app with a Message Filter Extension, built unsigned on the macOS CI
-runner and installed with SideStore (see the spec).
+Not built yet. It will be a SwiftUI app with a Message Filter Extension and a Share extension. The macOS
+CI runner signs it with an App Store Connect API key and uploads it to TestFlight, and it ships on the App
+Store (see the spec).

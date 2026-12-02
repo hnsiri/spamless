@@ -30,7 +30,7 @@ class RulesTest {
     // Android's org.json recurses without a depth limit (StackOverflowError); the JVM jar stops at 512.
     @Test fun rejectsDeepNesting() { assertThrows(RuleListException::class.java) { Rules.parseList("""{"rules":""" + "[".repeat(100_000)) } }
     @Test fun rejectsNonStringNote() { assertThrows(RuleListException::class.java) { Rules.parseList(list("""{"action":"block","field":"body","pattern":"x","note":5}""")) } }
-    // Task 9's Swift decoder must reject the same rules.
+    // Task 10's Swift decoder must reject the same rules.
     @Test fun rejectsMalformedRules() = listOf("5", "{}", rule("x", a = "Block"), rule("x", f = "subject"),
         """{"action":"block","field":"body"}""", """{"action":"block","field":"body","pattern":7}""").forEach {
         assertThrows(it, RuleListException::class.java) { Rules.parseList(list(it)) } }

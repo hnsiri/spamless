@@ -100,8 +100,9 @@ Say "no findings" if there are none.
   takes > 3 s. Use the latter to test slowness detection on the JVM, and re-check on ICU.
 - 2026-11-29 (planning): Android's `java.util.regex` is ICU in native code, so a running match can't be
   interrupted. The time limit gives up waiting and disables the rule.
-- 2026-11-29 (planning): SideStore/AltStore rewrite App Group IDs with a team suffix. Read the real ID
-  from `embedded.mobileprovision`; never hard-code it.
+- 2026-11-29 (planning): SideStore/AltStore rewrite App Group IDs with a team suffix. Obsolete since
+  2026-12-02: iOS ships on the App Store with a paid account, which uses `group.io.github.hnsiri.spamless`
+  as is.
 - 2026-11-29 (planning): Android 13+ blocks notification access for browser-installed APKs until
   "Allow restricted settings" is used. Every install guide must mention it.
 - 2026-11-29 (Task 1): the new cmdline-tools (Android CLI) name packages `platforms;android-37.0`. On the

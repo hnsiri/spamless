@@ -21,14 +21,15 @@ GitHub Actions.
 - **Patterns:** user-defined rules plus a community list fetched from a URL (default: this repo), both usable
   fully offline after the fetch.
 - **CI/CD:** GitHub Actions runs tests on every push and PR. On a version tag it builds a signed Android APK
-  and an unsigned iOS IPA and attaches both to a GitHub Release.
+  and attaches it to a GitHub Release, and it uploads a signed iOS build to App Store Connect (TestFlight).
+  The owner submits that build for App Store review.
 
 ## Non-goals
 
 - Replacing the user's messaging app or becoming the default SMS app.
 - Storing, logging or showing blocked messages. There is no history, only a count.
 - Accounts, cloud sync, analytics, crash reporting, ads, background update checks.
-- App Store / Play Store publishing (for now). Call blocking. ML or "smart" detection.
+- Play Store publishing (for now). iOS ships on the App Store (owner, 2026-12-02). Call blocking. ML or "smart" detection.
 - Learning from blocked messages on the phone (considered 2026-11-29, rejected). It would have to store
   words from messages, and a learned rule could hide one-time codes without the user knowing. Reading
   other apps' spam folders isn't possible either: Android and iOS keep each app's data private, and
@@ -95,13 +96,24 @@ what is shared is the pattern file format plus a shared test-vector file rather 
   varies by iOS version). The app shows these steps.
 - Developers report flaky behaviour on iOS 26: once a thread is marked Junk it can stay there. Accept this;
   it's Apple's behaviour.
-- **No paid Apple account.** CI produces an unsigned IPA. Users install it with SideStore (set up from
-  Linux/Windows/Mac using iloader) and their own free Apple ID. The app expires every 7 days and SideStore
-  refreshes it on the phone. A free Apple ID allows 3 active app IDs: SideStore, this app and its extension
-  use all 3.
-- **Risk to test first:** that SideStore re-signing with a free account keeps the App Group working between
-  the app and the extension. If it fails, the fallback is to ship the community list inside the IPA (so it
-  only updates with new releases), and user-defined rules would not work on iOS.
+- **Paid Apple Developer account, App Store (owner, 2026-12-02; in effect once the account is active,
+  about 2026-12-08).** This replaces the free-account plan (SideStore, a 7-day expiry, 3 app IDs, App Group
+  IDs rewritten with a team suffix). Users install Spamless from the App Store. The owner tests each build
+  through TestFlight first.
+- **No Mac.** Everything Apple needs is done on the web (developer.apple.com, App Store Connect) or on the
+  macOS CI runner. Signing is Xcode's automatic signing with an App Store Connect API key (Admin role, which
+  cloud-managed distribution certificates need), kept in GitHub secrets.
+- **Risk to test first:** that CI can archive, sign and upload to TestFlight with only that key. Developer
+  forum reports disagree on whether archiving (not only exporting) works this way. If it doesn't, the
+  fallback is a distribution certificate made from a CSR generated with `openssl` on Linux, plus App Store
+  provisioning profiles downloaded from the web, all kept as secrets and imported on the runner.
+- **What the App Store asks for:**
+  - a privacy policy URL (`docs/privacy.md`: nothing is collected) and the App Privacy answer "Data Not
+    Collected";
+  - `ITSAppUsesNonExemptEncryption = NO` (HTTPS only);
+  - category Utilities, a support URL (the repo), and review notes saying how to turn the filter on;
+  - iPhone screenshots, taken on the owner's iPhone from a TestFlight build;
+  - a higher build number for every upload.
 
 **Both**
 - **Regex engines differ** (Java regex vs ICU `NSRegularExpression`). Users' own patterns live on one device,
@@ -198,6 +210,37 @@ its own list and against all lists together.
   the source of the iOS icon); `brand/logo-mono.svg` is the glyph alone. The brand colour is `@color/brand`
   on Android and the accent on both apps.
 
+**Design (owner, 2026-12-02): the iOS grouped-list look, on both phones.** The owner disliked the first
+Android screen and chose the look of Simply Filter SMS's screenshots
+(https://github.com/adibendahan/SimplyFilterSMS-iOS, `docs/images`). Only the look and the layout are taken;
+none of its extra features (AI filtering, block-all-links, countries, folders).
+- **Look:** a large "Spamless" title, then white rounded cards on a light grey background (the system's dark
+  colours in dark mode). A row is a coloured icon, a label, then a value, a switch, or `›` when it opens a
+  screen. Section headers and footers are small grey text. The accent is the brand teal.
+- **Home:**
+  - a status card. Android: whether notification access is on (with **Turn on access** when it's off) and
+    the blocked count. iOS: an app can't read whether the filter is on, so the card opens "How to turn on
+    the filter";
+  - **Your rules:** Block list and Allow list, each with its rule count;
+  - **Shared lists:** how many are on and when they were last updated;
+  - **Tools:** Test a message; on Android also **Also mark hidden spam as read** (a switch).
+- **Block list / Allow list:** the rules, each with its note. Delete with a swipe (iOS) or a long press
+  (Android). **+** opens Add.
+- **Add** (a sheet on iOS, a dialog-style screen on Android):
+  - the text;
+  - **Match:** Contains (the text as typed, anywhere: regex characters are escaped), Whole word (Contains
+    inside the whole-word wrapper) or Pattern (a regular expression, as before);
+  - **Look in:** Message or Sender;
+  - **Add.** The usual checks (matches everything, too slow) run on the pattern that is built.
+  - The list shows a Contains or Whole word rule as its text, not as the escaped pattern.
+  - Share to make a rule opens Add with Pattern and the suggestion.
+- **Shared lists:** a switch per language, the list URL, **Update lists** and the status line.
+- **Test a message:** a sender (optional) and a message. The result says Blocked or Allowed and names the
+  rule that decided.
+- **Android without Material Components:** framework widgets (`TextView`, `Switch`, `EditText`,
+  `RadioGroup` drawn as a segmented control, `ListView` or `LinearLayout`), XML shape drawables and vector
+  icons. The ≤ 1 MB budget is unchanged.
+
 **Android:** Kotlin, **no third-party libraries** (no AndroidX), framework views and theme, R8 on.
 - minSdk 28 (Android 9): it has `MessagingStyle` `Person` and `isNotificationListenerAccessGranted`.
 - Permissions: only `INTERNET`, plus the listener service's `BIND_NOTIFICATION_LISTENER_SERVICE`.
@@ -225,24 +268,24 @@ its own list and against all lists together.
 - Storage: `SharedPreferences` (user rules JSON, community file and date, URL, toggle, count).
 - Network: `HttpURLConnection`.
 
-One screen, top to bottom:
-1. **Status:** whether notification access is granted (with a button to grant it), and which messaging app
-   is being watched.
-2. **"Blocked: N"**, with Reset, and the "mark spam as read" switch.
-3. **My rules:** a list with delete, plus an add row (pattern, block/allow, sender/body, whole word).
-4. **Test a message:** a sender (optional) and a message box. It shows whether that message would be
-   hidden, and which rule decided. It runs the same rules and time limit as the filter, stores nothing
-   and logs nothing.
-5. **Community lists:** a checkbox per language (English, Persian), the base URL (editable, defaults to
-   this repo's raw `patterns/` folder), an Update button, and "N rules · updated <date>" per language.
+**What the screens hold.** Task 7 built one screen; Task 9 rebuilds it as the home screen and sub-screens
+of the Design above (owner, 2026-12-02). The contents don't change:
+- **Status:** whether notification access is granted (with a button to grant it), and which messaging app
+  is being watched; the blocked count, with Reset; the "mark spam as read" switch.
+- **Rules:** the user's rules, with delete and Add (text, Match, block/allow, Look in).
+- **Test a message:** a sender (optional) and a message. It shows whether that message would be hidden,
+  and which rule decided. It runs the same rules and time limit as the filter, stores nothing and logs
+  nothing.
+- **Shared lists:** a switch per language (English, Persian), the base URL (editable, defaults to this
+  repo's raw `patterns/` folder), an Update button, and "N rules · updated <date>" per language.
 
 **Whole word and Test a message (owner, 2026-12-01).** Both are taken from Simply Filter SMS, which was
 reviewed together with Bouncer (notes in `docs/research/2026-12-01-other-apps.md`).
-- **Whole word:** the box wraps the pattern as `(^|[^\p{L}\p{M}])(?:<pattern>)($|[^\p{L}\p{M}])`, so a
+- **Whole word** (a Match choice in Add since 2026-12-02; first a box): wraps the text as `(^|[^\p{L}\p{M}])(?:<pattern>)($|[^\p{L}\p{M}])`, so a
   word only matches when no letter or mark touches it. «تور» then skips «فاکتور» and «موتور», and the same
   works for English. `\b` can't do this in Persian.
   - It is stored as a plain pattern, so the rule format and iOS don't change.
-  - The list shows a wrapped pattern as "whole word · <pattern>".
+  - The list shows such a rule as "Whole word · <text>".
   - The 300-character limit counts the wrapper.
 - **Named senders (owner, 2026-12-01):** users shouldn't have to block senders by hand.
   - `fa.json` blocks the operator's ad senders `HAMRAH AVAL`, `MCI Club`, `HamrahYar` and
@@ -262,7 +305,7 @@ reviewed together with Bouncer (notes in `docs/research/2026-12-01-other-apps.md
 
 **Share to make a rule (decided 2026-11-29):** when spam gets through, the user long-presses it in their
 messaging app, taps Share and picks Spamless.
-- The app opens with the add row filled in: BLOCK, body, and a pattern suggested from the text.
+- The app opens Add filled in: BLOCK, Message, Match Pattern, and a pattern suggested from the text.
 - The suggestion escapes regex characters and turns digit runs into `\d+` and links into `\S+`, so it
   still matches the next message with a new amount or link. It is capped at 300 characters.
 - The user shortens it to the words that make it spam, then taps Add. The usual checks (matches
@@ -276,28 +319,29 @@ messaging app, taps Share and picks Spamless.
   both.
 - The extension reads rules from App Group `UserDefaults`, returns `.junk` on block and `.allow` otherwise,
   with no network deferral and no Associated Domains.
-- SideStore/AltStore **rewrite App Group IDs** by adding a team suffix, so neither target hard-codes the
-  ID. Each reads its real group from its own `embedded.mobileprovision` (the `Entitlements` →
-  `com.apple.security.application-groups` entry starting with `group.io.github.hnsiri.spamless`), falling
-  back to `group.io.github.hnsiri.spamless`. If no group container is available, the extension has no
-  rules and allows everything, and the app shows a warning.
-- The app has the same screen as Android (whole word and Test a message included) minus the counter, plus
-  a "How to enable" section.
-- No share extension: it would be a 4th app ID, and a free Apple ID allows 3. To turn a spam message
-  into a rule, the user copies its text and pastes it into the add row.
+- Every target uses the App Group `group.io.github.hnsiri.spamless` as is (a paid account doesn't rewrite
+  it). If the group container is unavailable anyway, the extension has no rules and allows everything, and
+  the app shows a warning.
+- The app has the same screens as Android (see Design above), minus the counter.
+- **Share to make a rule (owner, 2026-12-02: support both ways):** a Share extension
+  (`io.github.hnsiri.spamless.share`) accepts shared text and shows Add with the suggestion. On Add it
+  saves the rule to the App Group itself (a share extension, unlike the filter, may write there). Whether
+  Messages offers Share on a text depends on the iOS version, so pasting the text into Add always works
+  too.
 - The Xcode project is generated from `ios/project.yml` with XcodeGen, so no Mac is needed to maintain it.
 
 ## Repo layout
 
 ```
 android/                 Gradle project
-ios/                     project.yml, App/, FilterExtension/, Matcher/ (Swift package)
+ios/                     project.yml, App/, FilterExtension/, ShareExtension/, Matcher/ (Swift package)
 patterns/<lang>.json     community list per language, en and fa (served via raw.githubusercontent.com)
 patterns/<lang>.tests.json  shared test vectors per language
 brand/                   logo.svg (master), logo-mono.svg
 .github/workflows/       CI
 README.md                for non-technical users: what it does, how it works, how to install (with screenshots)
-docs/development.md      technical: build, test, CI, release, signing, adb, IPA notes
+docs/development.md      technical: build, test, CI, release, signing, adb, App Store and TestFlight notes
+docs/privacy.md          the privacy policy the App Store links to
 docs/patterns.md         technical: rule format, limits, contributing community rules
 CLAUDE.md                working rules, one-task-per-session workflow, lessons from reviews and tests
 ```
@@ -312,10 +356,10 @@ CLAUDE.md                working rules, one-task-per-session workflow, lessons f
 
 **On tag `v*`:**
 - Build a release APK signed with a keystore stored in GitHub secrets.
-- Build an unsigned IPA (`xcodebuild archive` with `CODE_SIGNING_ALLOWED=NO`). Then fake-sign the app
-  and the extension with `ldid -S<entitlements>`, so SideStore sees the App Group entitlement it must
-  register, and zip `Payload/`.
-- Create a GitHub Release with both files.
+- Archive and sign the iOS app with the App Store Connect API key, and upload it to App Store Connect, where
+  it shows up in TestFlight. The owner submits it for review there. No iOS file goes on the GitHub Release:
+  an App Store build can't be installed from a file.
+- Create a GitHub Release with the APK.
 
 **The owner must back up the Android keystore.** Losing it means existing installs can't be updated.
 
@@ -334,7 +378,7 @@ country.
 
 ## Testing and order of work
 
-- The owner tests on their own phones; the implementer can't run SideStore or a physical device.
+- The owner tests on their own phones; the implementer can't run a physical device or TestFlight.
 - Test devices: the owner's Android 14 phone and their iPhone. Android 14 does **not** redact OTP
   notifications (that is Android 15+), so OTP safety on the test phone relies entirely on allow rules and
   conservative block rules. The test vectors must cover this.
@@ -345,10 +389,10 @@ country.
   3. Android app. The owner tests it on the Android 14 phone until it passes.
   4. iOS app and extension, coded in full. CI keeps it compiling and its unit tests green. There is no
      device testing before step 3 passes.
-  5. iOS device test via SideStore: confirm that (a) the extension runs and (b) it sees the app's rules
-     through the App Group.
-- If (a) fails, iOS is deferred and Android ships alone. If (b) fails, use the bundled-list fallback
-  above.
+  5. iOS device test via TestFlight: confirm that (a) the extension runs and (b) it sees the app's rules
+     through the App Group. Then the owner submits the build for App Store review.
+- If (a) or (b) fails, the App Store submission waits until it's fixed. If (a) can't be fixed, iOS is
+  deferred and Android ships alone.
 - Android pass bar: spam from an unknown number never stays visible in the notification shade, and an OTP
   and a contact's message are never dismissed.
 
@@ -383,7 +427,8 @@ This happens on the developer's machine, never on the phone.
 
 ## Left to the builder
 
-- Exact screen layout and wording, and the stress string used for the slowness check.
+- Exact wording, spacing and icons within the Design above, and the stress string used for the slowness
+  check.
 - Whether CI is one workflow or several.
 - Extraction details for oddly shaped notifications.
 - Exact iOS Settings instructions per iOS version.
@@ -391,10 +436,12 @@ This happens on the developer's machine, never on the phone.
 ## Identity (decided)
 
 - App name: **Spamless SMS** (README, GitHub, releases). The home-screen label is **Spamless**. The
-  extra word separates it from an unrelated iOS App Store app called "SpamLess".
+  extra word separates it from an unrelated iOS App Store app called "SpamLess". App Store names must be
+  unique, so the owner reserves "Spamless SMS" in App Store Connect on the account's first day.
 - Repo: https://github.com/hnsiri/spamless (public).
 - Android application ID / iOS bundle ID: `io.github.hnsiri.spamless`.
-  - iOS extension: `io.github.hnsiri.spamless.filter`.
+  - iOS extensions: `io.github.hnsiri.spamless.filter` (message filter) and
+    `io.github.hnsiri.spamless.share` (share).
   - App Group: `group.io.github.hnsiri.spamless`.
 - Default community list base URL: `https://raw.githubusercontent.com/hnsiri/spamless/main/patterns/`, plus
   `<lang>.json`.
