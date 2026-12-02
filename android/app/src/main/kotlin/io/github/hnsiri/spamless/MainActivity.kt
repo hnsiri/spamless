@@ -77,7 +77,7 @@ class MainActivity : Activity() {
         allowCount.text = "%d".format(rules.count { it.action == Action.ALLOW })
         val langs = store.languages
         listsOn.text = if (langs.isEmpty()) getString(R.string.off)
-            else resources.getQuantityString(R.plurals.lists_on, langs.size, langs.size)
+            else getString(R.string.lists_on, langs.size)
         val at = langs.maxOfOrNull { store.communityUpdatedAt(it) } ?: 0L
         listsUpdated.text = when {
             langs.isEmpty() -> getString(R.string.lists_off)

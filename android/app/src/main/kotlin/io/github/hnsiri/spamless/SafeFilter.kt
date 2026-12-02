@@ -28,7 +28,7 @@ object SafeFilter {
     /**
      * The rule that decides, within [BUDGET_MS]; any error or timeout returns null (allow). [onSlowRule] gets
      * the rule that crashed, or that alone ran for half the budget; an overrun spread over many rules blames none.
-     * ponytail: in Test a message a timeout reads as "no rule matches"; the slow rule is disabled and the list shows it.
+     * ponytail: in Test a message a timeout reads as "no rule matches"; the slow rule is disabled and the result says so.
      */
     fun decide(rules: List<Rule>, sender: String?, body: String?, onSlowRule: (Rule) -> Unit): Rule? {
         val progress = Progress()

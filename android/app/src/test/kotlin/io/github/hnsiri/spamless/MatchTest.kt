@@ -44,7 +44,8 @@ class MatchTest {
 
     @Test fun describeHandTypedPatterns() {
         assertEquals(Match.CONTAINS to "a.b", describe("a\\.b"))
-        for (p in listOf("a.b", "\\d{4}", "a\\", WHOLE_WORD_START + "a.b" + WHOLE_WORD_END))
+        // \bwin\b and \d: a backslash before a letter is regex, not an escaped character (Task 9 review).
+        for (p in listOf("a.b", "\\d{4}", "a\\", "\\bwin\\b", "\\d", WHOLE_WORD_START + "a.b" + WHOLE_WORD_END))
             assertEquals(Match.PATTERN to p, describe(p))
     }
 

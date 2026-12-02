@@ -233,6 +233,8 @@ none of its extra features (AI filtering, block-all-links, countries, folders).
     inside the whole-word wrapper) or Pattern (a regular expression, as before);
   - **Look in:** Message or Sender;
   - **Add.** The usual checks (matches everything, too slow) run on the pattern that is built.
+    Contains and Whole word only need non-blank text, so a one-letter text passes and hides most texts:
+    the user's own choice, as with a typed pattern (Task 9).
   - The list shows a Contains or Whole word rule as its text, not as the escaped pattern.
   - Share to make a rule opens Add with Pattern and the suggestion.
 - **Shared lists:** a switch per language, the list URL, **Update lists** and the status line.

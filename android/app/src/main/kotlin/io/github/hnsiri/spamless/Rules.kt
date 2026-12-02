@@ -135,8 +135,7 @@ fun buildPattern(text: String, match: Match): String = when (match) {
 
 /** For display: a Contains or Whole word pattern gives back its text; anything else is PATTERN and the pattern. */
 fun describe(pattern: String): Pair<Match, String> {
-    if (pattern.startsWith(WHOLE_WORD_START) && pattern.endsWith(WHOLE_WORD_END) &&
-        pattern.length >= WHOLE_WORD_START.length + WHOLE_WORD_END.length) {
+    if (pattern.startsWith(WHOLE_WORD_START) && pattern.endsWith(WHOLE_WORD_END)) {
         unescape(pattern.removeSurrounding(WHOLE_WORD_START, WHOLE_WORD_END))?.let { return Match.WHOLE_WORD to it }
     }
     return unescape(pattern)?.let { Match.CONTAINS to it } ?: (Match.PATTERN to pattern)

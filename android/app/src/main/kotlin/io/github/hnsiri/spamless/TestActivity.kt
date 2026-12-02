@@ -26,6 +26,9 @@ class TestActivity : Activity() {
         run.setOnClickListener { test() }
     }
 
+    /** How the deciding rule reads: its text (or pattern), then its note. */
+    private fun ruleLabel(rule: Rule) = listOfNotNull(describe(rule.pattern).second, rule.note).joinToString(" · ")
+
     private fun test() {
         val body = message.text.toString()
         if (body.isBlank()) {
@@ -36,9 +39,12 @@ class TestActivity : Activity() {
         error.showError(null)
         val from = sender.text.toString().trim().ifEmpty { null }
         run.busy(R.string.checking)
+        val offBefore = store.disabledPatterns
         background {
             // Same rules and time limit as the filter. A timeout reads as "no rule matches".
             val rule = runCatching { SafeFilter.decide(store.activeRules(), from, body, store::onSlowRule) }.getOrNull()
+            // The rule lists are on other screens, so say here if this test turned a slow rule off.
+            val turnedOff = store.disabledPatterns != offBefore
             ui {
                 run.done(R.string.test)
                 val blocked = rule?.action == Action.BLOCK
@@ -46,7 +52,7 @@ class TestActivity : Activity() {
                     rule == null -> getString(R.string.test_allowed)
                     blocked -> getString(R.string.test_blocked, ruleLabel(rule))
                     else -> getString(R.string.test_allowed_by, ruleLabel(rule))
-                }
+                } + if (turnedOff) "\n" + getString(R.string.test_rule_turned_off) else ""
                 findViewById<ImageView>(R.id.resultIcon).apply {
                     setImageResource(if (blocked) R.drawable.ic_block else R.drawable.ic_allow)
                     imageTintList = getColorStateList(if (blocked) R.color.icon_block else R.color.icon_allow)

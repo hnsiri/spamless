@@ -191,3 +191,9 @@ Say "no findings" if there are none.
 - 2026-12-02 (Task 8): a single >100 ms timeout in `isTooSlow` on CI's emulator can be a stall, not a slow rule
   (a 0.01 ms rule failed once). `isTooSlow` retries a timeout once; to test timing logic, pass a stalling
   stand-in (its `find` parameter) rather than hunting for a regex that is "slow only sometimes".
+- 2026-12-02 (Task 9): the app has no `supportsRtl`, so Android ignores `textDirection` and `textAlignment`, and a
+  Persian line in a full-width `TextView` jumps to the right. Use `gravity="left"` (absolute) for text that must line up.
+- 2026-12-02 (Task 9): retyping Material icon `pathData` changed three numbers. Copy paths by script from
+  `google/material-design-icons` (`src/<category>/<name>/<style>/24px.svg`), never by hand.
+- 2026-12-02 (Task 9): a `TextWatcher` that enables a button re-enables it while a background check runs, so a
+  second tap saves twice. Disable the input while busy, and `ui {}` skips work once the activity is finishing.

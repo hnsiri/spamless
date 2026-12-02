@@ -30,7 +30,6 @@ class AddRuleActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_rule)
-        setFinishOnTouchOutside(false) // a stray tap must not throw away the text
         text.isSaveEnabled = false // not kept, even across a rotation
 
         match.setOnCheckedChangeListener { _, id ->
@@ -79,11 +78,13 @@ class AddRuleActivity : Activity() {
         if (rule == null) return error.showError(reason)
         if (rule in store.userRules) return error.showError(getString(R.string.error_duplicate))
         add.busy(R.string.checking)
+        text.isEnabled = false // typing would turn Add back on and start a second check
         background {
             // isTooSlow needs a pattern that passed validate, as ruleFromInput checked. An error counts as slow.
             val slow = runCatching { SafeFilter.isTooSlow(rule.pattern) }.getOrDefault(true)
             ui {
                 add.done(R.string.add)
+                text.isEnabled = true
                 if (slow) return@ui error.showError(getString(R.string.error_too_slow))
                 val rules = store.userRules + rule
                 // Over the list limits, the saved list would stop parsing and filtering would turn off.

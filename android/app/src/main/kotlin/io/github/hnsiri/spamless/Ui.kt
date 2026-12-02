@@ -11,9 +11,6 @@ const val EXTRA_ACTION = "action"
 
 fun actionFrom(name: String?): Action = if (name == Action.ALLOW.name) Action.ALLOW else Action.BLOCK
 
-/** How a rule reads on screen: its text (or pattern), then its note. */
-fun ruleLabel(rule: Rule): String = listOfNotNull(describe(rule.pattern).second, rule.note).joinToString(" · ")
-
 /** A sub-screen's top bar (layout/top_bar): back, the title, and + when [onAdd] is given. */
 fun Activity.topBar(title: CharSequence, onAdd: (() -> Unit)? = null) {
     findViewById<ImageButton>(R.id.back).setOnClickListener { finish() }
@@ -27,7 +24,8 @@ fun Activity.topBar(title: CharSequence, onAdd: (() -> Unit)? = null) {
 // Matching and downloads run off the main thread. Errors are caught by each caller.
 fun background(work: () -> Unit) = Thread { runCatching(work) }.start()
 
-fun Activity.ui(work: () -> Unit) = runOnUiThread { if (!isDestroyed) work() }
+// Skipped once the screen is closing: a rule must not be saved after Cancel.
+fun Activity.ui(work: () -> Unit) = runOnUiThread { if (!isFinishing && !isDestroyed) work() }
 
 fun Button.busy(label: Int) {
     isEnabled = false
