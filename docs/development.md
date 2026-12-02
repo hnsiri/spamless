@@ -71,20 +71,24 @@ Release builds are signed only when these environment variables are set (see
 `release.yml` sets them from four repository secrets. The keystore itself is stored base64-encoded in
 `SPAMLESS_KEYSTORE_BASE64` and written to a temporary file during the build.
 
-Create the key once, outside the repo (`*.jks` is git-ignored anyway):
+Create the key once, outside the repo (`*.jks` is git-ignored anyway). This makes a random password
+(`keytool` refuses one shorter than 6 characters) and sets all four secrets from it:
 
 ```sh
-keytool -genkeypair -v -keystore spamless-release.jks -alias spamless -keyalg RSA -keysize 4096 -validity 36500
+PW=$(openssl rand -base64 24)
+keytool -genkeypair -keystore spamless-release.jks -alias spamless -keyalg RSA -keysize 4096 -validity 36500 -storepass "$PW" -dname "CN=Spamless SMS"
 base64 -w0 spamless-release.jks | gh secret set SPAMLESS_KEYSTORE_BASE64
-gh secret set SPAMLESS_KEYSTORE_PASSWORD
-gh secret set SPAMLESS_KEY_ALIAS      # spamless
-gh secret set SPAMLESS_KEY_PASSWORD
+printf %s "$PW" | gh secret set SPAMLESS_KEYSTORE_PASSWORD
+printf %s "$PW" | gh secret set SPAMLESS_KEY_PASSWORD
+printf spamless | gh secret set SPAMLESS_KEY_ALIAS
+echo "$PW"
 ```
 
-`keytool` makes a PKCS12 keystore, where the key password is the keystore password, so set
-`SPAMLESS_KEY_PASSWORD` to the same value.
+`keytool` makes a PKCS12 keystore, where the key password is the keystore password, so both password
+secrets get the same value.
 
-**Back up the keystore and its password in two places outside the repo.** Android only installs an
+**Back up the keystore and the printed password in two places outside the repo.** GitHub never shows a
+secret again, and the keystore can't sign without its password. Android only installs an
 update signed with the same key, so losing it means every user has to uninstall (losing their rules and
 count) to get a new version.
 
