@@ -115,6 +115,7 @@ class CommunityListTest {
     }
     // English needs 20 rules (plan); other languages start smaller, from what their data supports.
     @Test fun seedListSize() = langs.forEach { assertTrue(it, rules(it).size in (if (it == "en") 20 else 10)..Rules.MAX_RULES) }
+    @Test fun everyRuleHasANote() = allRules.forEach { assertFalse(it.pattern, it.note.isNullOrBlank()) }
     @Test fun everyPatternPassesLint() = allRules.forEach { assertNull(it.pattern, lint(it.pattern)) }
     @Test fun noPatternIsSlow() = allRules.forEach { assertFalse(it.pattern, SafeFilter.isTooSlow(it.pattern)) }
     @Test fun vectorsCoverBothOutcomes() = langs.forEach { l ->

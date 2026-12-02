@@ -20,7 +20,7 @@ A list is a JSON file:
 - `field`: `"body"` (the message text) or `"sender"` (the name or number the phone shows).
 - `pattern`: a regular expression, always matched case-insensitively and Unicode-aware, anywhere in the
   field (a "find", not a full match). Remember to double every `\` in JSON.
-- `note`: optional text saying what the rule is for. Community rules always have one.
+- `note`: optional text saying what the rule is for. Every community rule must have one (CI checks it).
 
 The user's own rules are stored in the same format. The app's **Whole word** box wraps a pattern as
 `(^|[^\p{L}\p{M}])(?:<pattern>)($|[^\p{L}\p{M}])`, so it matches only when no letter touches it.
@@ -51,7 +51,7 @@ the error.
 | Pattern length | 300 characters (UTF-16 units, whole-word wrapper included) |
 | Message text checked | first 2000 characters |
 | Time for one whole check of a message | 500 ms |
-| Time per stress string in the slowness check | 100 ms |
+| Time per stress string in the slowness check | 100 ms (a timeout is retried once) |
 
 A pattern is rejected if it is blank, too long, doesn't compile, or matches `""`, `"a"`, `"1"` or
 `"x 1"`. Patterns like `.*`, `.`, `\S+` or `\d+` would match almost every message.
@@ -110,7 +110,8 @@ and prefer phrases.
 - English has at least 20 rules, other languages at least 10;
 - every language has at least 10 block and 10 allow vectors;
 - every vector gets its expected result, with its own list and with all lists together;
-- every block rule is matched by at least one of its language's block vectors.
+- every block rule is matched by at least one of its language's block vectors;
+- every rule has a note.
 
 Run them locally with `./gradlew testDebugUnitTest` in `android/` (see
 [development.md](development.md)).

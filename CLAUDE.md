@@ -187,3 +187,6 @@ Say "no findings" if there are none.
   chars: ~4× per doubling means quadratic, even when it passes.
 - 2026-12-02 (Task 8): the Write tool turns `\u200c`-style escapes in text into the real characters, so a
   doc meant to show `[ \u200c]?` showed an invisible ZWNJ. Write escapes in docs with a script and grep them.
+- 2026-12-02 (Task 8): a single >100 ms timeout in `isTooSlow` on CI's emulator can be a stall, not a slow rule
+  (a 0.01 ms rule failed once). `isTooSlow` retries a timeout once; to test timing logic, pass a stalling
+  stand-in (its `find` parameter) rather than hunting for a regex that is "slow only sometimes".

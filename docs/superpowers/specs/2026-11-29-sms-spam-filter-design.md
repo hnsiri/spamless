@@ -128,7 +128,9 @@ what is shared is the pattern file format plus a shared test-vector file rather 
      head of a leading group or alternative) is rejected too: find-anywhere makes it quadratic (Task 8).
   2. **On the device, when a pattern is added or a list imported:** each pattern is run against stress
      strings (ASCII only; Persian units were tried in Task 7 and made a good English rule fail on a slow
-     emulator) on the device's own engine with a time limit, and slow ones are rejected with a message.
+     emulator) on the device's own engine with a time limit, and slow ones are rejected with a message. A
+     stress string that times out is run once more first, so one stall (GC, a busy phone) doesn't reject a
+     good rule or list.
   3. **At filter time:** the body is truncated to 2000 chars.
      - Android runs the whole evaluation on a worker thread and waits ≤ 500 ms. The worker records which
        rule it is on and since when. On timeout it allows the message and disables that rule, but only

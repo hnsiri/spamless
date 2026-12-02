@@ -49,7 +49,7 @@
     <string name="test_hidden">Would be hidden, by this rule:\n%1$s</string>
     <string name="test_shown_by">Would be shown, because of this rule:\n%1$s</string>
     <string name="test_shown">Would be shown. No rule matches.</string>
-    <string name="test_contacts">Messages from your contacts are always shown.</string>
+    <string name="test_contacts">Messages from your contacts are always shown (in Google Messages and most other messaging apps).</string>
 
     <!-- 5. Community lists -->
     <string name="section_community">Community lists</string>

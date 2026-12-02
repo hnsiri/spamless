@@ -4,6 +4,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import java.util.concurrent.TimeoutException
+import java.util.regex.Matcher
 import java.util.regex.Pattern
 
 object SafeFilter {
@@ -55,16 +56,21 @@ object SafeFilter {
     }
 
     /**
-     * True if any stress string takes longer than [STRESS_MS] on this device's regex engine, or the match
-     * fails (a stack overflow on long text): either way the rule would only ever fail open.
-     * The pattern must already pass [Rules.validate].
+     * True if any stress string takes longer than [STRESS_MS] on this device's regex engine twice in a row, or
+     * the match fails (a stack overflow on long text): either way the rule would only ever fail open.
+     * The pattern must already pass [Rules.validate]. [find] is replaced only by tests, to simulate a stall.
      */
-    fun isTooSlow(pattern: String): Boolean {
+    fun isTooSlow(pattern: String, find: (Matcher) -> Boolean = { it.find() }): Boolean {
         val compiled = Pattern.compile(pattern, Rules.FLAGS)
         for (n in LENGTHS) for (unit in UNITS) {
             val stress = unit.repeat(n / unit.length + 1).take(n) + "!"
-            try {
-                pool.submit<Boolean> { compiled.matcher(stress).find() }.get(STRESS_MS, MILLISECONDS)
+            // A timeout gets one retry: a slow pattern is slow every time, a stall (GC, a busy phone) isn't.
+            // ponytail: a really slow pattern leaves two orphaned matches running instead of one.
+            for (attempt in 1..2) try {
+                pool.submit<Boolean> { find(compiled.matcher(stress)) }.get(STRESS_MS, MILLISECONDS)
+                break
+            } catch (e: TimeoutException) {
+                if (attempt == 2) return true
             } catch (e: Exception) {
                 return true
             }
