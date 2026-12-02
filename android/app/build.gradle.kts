@@ -22,8 +22,19 @@ android {
     // The device test reads each <lang>.json and <lang>.tests.json as assets.
     sourceSets["androidTest"].assets.srcDir("../../patterns")
 
+    // Release signing only when the key is given (release.yml); local release builds stay unsigned.
+    System.getenv("SPAMLESS_KEYSTORE")?.let { path ->
+        signingConfigs.create("release") {
+            storeFile = file(path)
+            storePassword = System.getenv("SPAMLESS_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("SPAMLESS_KEY_ALIAS")
+            keyPassword = System.getenv("SPAMLESS_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

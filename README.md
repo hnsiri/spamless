@@ -1,7 +1,90 @@
+<p align="center"><img src="brand/logo.svg" width="96" alt="Spamless logo"></p>
+
 # Spamless SMS
 
-Spamless SMS is a free app that keeps spam text messages out of your way. On Android it hides spam
-alerts and counts how many it caught. On iPhone it moves spam from unknown senders to the Junk folder.
-You choose what counts as spam, and you can add a shared list of common spam that other users keep up
-to date. Your messages never leave your phone. The app isn't ready to install yet: the Android version
-comes first.
+Hides spam text messages. Free, private, works offline.
+
+## What it does
+
+- Spamless quietly removes the alerts (notifications) for spam texts, so they don't clutter your screen.
+- Your messages stay in your messaging app. Spamless never deletes anything.
+- Texts from your contacts are never hidden. The shared list has rules that let login and verification
+  codes through.
+- It counts how much spam it has caught.
+
+<p align="center"><img src="docs/images/main.png" width="270" alt="The Spamless screen: notification access is on, 2 texts blocked, and one rule of your own"></p>
+
+## How it works
+
+- When a text arrives, Spamless checks its alert against a set of rules: words and phrases that only
+  spam uses. Some rules are your own, and you can add a shared list that other users help keep up to date.
+- If the text looks like spam, Spamless removes the alert. If anything goes wrong, or it isn't sure, the
+  alert stays.
+- Everything happens on your phone. Your messages are never sent anywhere.
+- Spamless only goes online when you tap **Update lists**, to download the shared list.
+
+## Install on Android
+
+You need Android 9 or newer.
+
+1. On your phone, open the [download page](https://github.com/hnsiri/spamless/releases/latest) and tap
+   the file whose name starts with `spamless` and ends in `.apk`. That's the app.
+2. Open the downloaded file. If your phone asks, allow your browser (or Files app) to install apps, then
+   tap **Install**.
+3. In some countries, Android warns that the developer isn't verified by Google. You can still install it:
+   - turn on Google's "advanced" option for installing apps. Android asks you to wait 24 hours, once;
+   - or ask a technically minded friend to install it from a computer (the steps are in
+     [docs/development.md](docs/development.md#install-from-a-computer)).
+4. Open **Spamless** and tap **Turn on access**. Find Spamless in the list and switch it on.
+
+   If the switch is greyed out, go to **Settings → Apps → Spamless**, tap **⋮** (top right), then
+   **Allow restricted settings**, and try again. Android asks for this for apps that don't come from the
+   Play Store.
+
+   <img src="docs/images/access.png" width="270" alt="Android's notification access settings, with Spamless allowed">
+
+5. Back in Spamless, tick the languages you get texts in, then tap **Update lists**.
+
+That's it. Spamless now works in the background.
+
+## Tips
+
+- **Spam got through?** Long-press it in your messaging app, tap **Share**, and pick **Block texts like
+  this**. Spamless opens with a rule made from the text. Shorten it to the words that make it spam, then
+  tap **Add rule**.
+
+  <img src="docs/images/share.png" width="270" alt="Spamless with a rule filled in from a shared text, ready to shorten">
+
+- **Not sure a rule is right?** Type a message into **Test a message** to see whether it would be hidden,
+  and which rule decided.
+- **Spam still shows as unread?** Spamless removes the alert, but the text stays unread in your messaging
+  app. Turn on **Also mark hidden spam as read** if you prefer. If a real text is ever hidden by mistake,
+  it won't show as unread either.
+- **Spamless stopped working?** Some phones (Xiaomi, Huawei, Samsung and others) close apps in the
+  background to save battery. Go to **Settings → Apps → Spamless → Battery** (the names vary
+  by phone) and choose **Unrestricted**.
+- On some phones, spam may show for a moment before Spamless removes it.
+
+## Install on iPhone
+
+Coming soon.
+
+## Questions
+
+**Is it free?**\
+Yes. It has no ads and no in-app purchases.
+
+**Does it read my messages?**\
+Only on your phone, to check them. Spamless doesn't keep them, and it never sends them anywhere.
+
+**How do I turn it off?**\
+Uninstall Spamless, or switch off its notification access. Spamless never deletes your messages, so
+there's nothing to undo.
+
+**How do I suggest a spam pattern for the shared list?**\
+See [docs/patterns.md](docs/patterns.md).
+
+**I'm a developer. How do I build it?**\
+See [docs/development.md](docs/development.md).
+
+Spamless SMS is open source, under the [MIT license](LICENSE).
