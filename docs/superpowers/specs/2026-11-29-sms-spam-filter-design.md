@@ -10,8 +10,8 @@ messages ever leaves the phone. The only network use is downloading the pattern 
 taps "Update". The app is very lightweight with a minimal UI. It never stores spam messages. On Android it
 counts them.
 
-The owner has no budget and no Mac. Everything must build and ship for free from a public GitHub repo with
-GitHub Actions.
+The owner has no Mac. Android builds and ships for free from a public GitHub repo with GitHub Actions. iOS
+needs the paid Apple Developer account ($99 a year, owner 2026-12-02) and ships on the App Store.
 
 ## Goals
 
@@ -34,7 +34,7 @@ GitHub Actions.
   words from messages, and a learned rule could hide one-time codes without the user knowing. Reading
   other apps' spam folders isn't possible either: Android and iOS keep each app's data private, and
   commercial spam lists need API keys and per-message network calls. What's built instead is the
-  Android "share to make a rule" flow and dataset-informed seed rules, both below.
+  "share to make a rule" flow (Android, and iOS since 2026-12-02) and dataset-informed seed rules, both below.
 
 ## Anti-goals (failure even if it "works")
 
@@ -89,8 +89,8 @@ what is shared is the pattern file format plus a shared test-vector file rather 
   The README and the in-app status hint say so.
 
 **iOS**
-- The extension only runs for SMS/MMS from **unknown senders**. It never sees iMessage or contacts.
-- The extension is sandboxed: it can **read** the App Group shared container but **cannot write anything**,
+- The filter extension only runs for SMS/MMS from **unknown senders**. It never sees iMessage or contacts.
+- The filter extension is sandboxed: it can **read** the App Group shared container but **cannot write anything**,
   so **iOS has no counter**.
 - The user must enable the filter in Settings (Messages → Unknown & Spam / Text Message Filter; the path
   varies by iOS version). The app shows these steps.
@@ -224,7 +224,7 @@ none of its extra features (AI filtering, block-all-links, countries, folders).
   - **Your rules:** Block list and Allow list, each with its rule count;
   - **Shared lists:** how many are on and when they were last updated;
   - **Tools:** Test a message; on Android also **Also mark hidden spam as read** (a switch).
-- **Block list / Allow list:** the rules, each with its note. Delete with a swipe (iOS) or a long press
+- **Block list / Allow list:** the rules, with a note where a rule has one. Delete with a swipe (iOS) or a long press
   (Android). **+** opens Add.
 - **Add** (a sheet on iOS, a dialog-style screen on Android):
   - the text;
@@ -272,7 +272,8 @@ none of its extra features (AI filtering, block-all-links, countries, folders).
 of the Design above (owner, 2026-12-02). The contents don't change:
 - **Status:** whether notification access is granted (with a button to grant it), and which messaging app
   is being watched; the blocked count, with Reset; the "mark spam as read" switch.
-- **Rules:** the user's rules, with delete and Add (text, Match, block/allow, Look in).
+- **Rules:** the user's rules, with delete and Add (text, Match, Look in; block or allow comes from the
+  list Add was opened from).
 - **Test a message:** a sender (optional) and a message. It shows whether that message would be hidden,
   and which rule decided. It runs the same rules and time limit as the filter, stores nothing and logs
   nothing.
@@ -281,7 +282,7 @@ of the Design above (owner, 2026-12-02). The contents don't change:
 
 **Whole word and Test a message (owner, 2026-12-01).** Both are taken from Simply Filter SMS, which was
 reviewed together with Bouncer (notes in `docs/research/2026-12-01-other-apps.md`).
-- **Whole word** (a Match choice in Add since 2026-12-02; first a box): wraps the text as `(^|[^\p{L}\p{M}])(?:<pattern>)($|[^\p{L}\p{M}])`, so a
+- **Whole word** (a Match choice in Add since 2026-12-02; first a box): wraps the escaped text as `(^|[^\p{L}\p{M}])(?:<escaped text>)($|[^\p{L}\p{M}])`, so a
   word only matches when no letter or mark touches it. «تور» then skips «فاکتور» and «موتور», and the same
   works for English. `\b` can't do this in Persian.
   - It is stored as a plain pattern, so the rule format and iOS don't change.
@@ -315,8 +316,8 @@ messaging app, taps Share and picks Spamless.
 - Shared text has no sender, so suggestions are body rules. It needs no permission and no library.
 
 **iOS:** Swift, SwiftUI, iOS 16+, no third-party libraries.
-- Two targets: the app and the Message Filter Extension. Shared matcher code is a local Swift package used by
-  both.
+- Three targets: the app, the Message Filter Extension and the Share extension. Shared code is a local
+  Swift package used by all three.
 - The extension reads rules from App Group `UserDefaults`, returns `.junk` on block and `.allow` otherwise,
   with no network deferral and no Associated Domains.
 - Every target uses the App Group `group.io.github.hnsiri.spamless` as is (a paid account doesn't rewrite
@@ -327,7 +328,7 @@ messaging app, taps Share and picks Spamless.
   (`io.github.hnsiri.spamless.share`) accepts shared text and shows Add with the suggestion. On Add it
   saves the rule to the App Group itself (a share extension, unlike the filter, may write there). Whether
   Messages offers Share on a text depends on the iOS version, so pasting the text into Add always works
-  too.
+  too. The app re-reads its rules when it comes to the foreground, so a rule added by Share shows up.
 - The Xcode project is generated from `ios/project.yml` with XcodeGen, so no Mac is needed to maintain it.
 
 ## Repo layout
