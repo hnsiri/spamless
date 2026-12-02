@@ -12,7 +12,8 @@ import java.io.File
 /**
  * CI-only static check for community patterns (spec: slow regexes, layer 1). Returns a reason, or null.
  * Rejects lookarounds, backreferences, a repeated group that contains a quantifier or `|`, and more than
- * 3 unbounded quantifiers. ponytail: a scanner, not a parser. What it can't scan reliably is rejected
+ * 3 unbounded quantifiers, and an unbounded quantifier that can start the match (find-anywhere then rescans the
+ * rest of the text from every position: quadratic). ponytail: a scanner, not a parser. What it can't scan reliably is rejected
  * outright: any `(?` group except `(?:` (lookarounds, flags such as `(?x)`, named groups), `\Q`, a `[`
  * inside a class, and a class that starts with `]` (a literal in Java).
  */
@@ -20,9 +21,12 @@ fun lint(pattern: String): String? {
     if ("\\Q" in pattern || "\\k<" in pattern) return "\\Q or a named backreference"
     if (Regex("""\\[1-9]""").containsMatchIn(pattern)) return "backreference"
 
-    class Frame(var hasQuant: Boolean = false, var hasAlt: Boolean = false)
-    val stack = ArrayDeque(listOf(Frame()))
+    // atStart: the scanner is where a match can begin (pattern start, or a leading group or alternative).
+    class Frame(val startable: Boolean, var hasQuant: Boolean = false, var hasAlt: Boolean = false)
+    val stack = ArrayDeque(listOf(Frame(true)))
+    var atStart = true
     var unbounded = 0
+    val unboundedStart = "an unbounded quantifier at the start (put a word or \\b before it, or use one digit)"
     var i = 0
 
     // Reads a quantifier at i, if any: returns (repeating, unbounded) and moves i past it.
@@ -54,14 +58,16 @@ fun lint(pattern: String): String? {
         when (pattern[i]) {
             '(' -> {
                 if (pattern.startsWith("(?", i) && !pattern.startsWith("(?:", i)) return "only (?: groups are allowed (no lookarounds or inline flags)"
-                stack.addLast(Frame()); i++; continue
+                stack.addLast(Frame(atStart)); i += if (pattern.startsWith("(?:", i)) 3 else 1; continue
             }
-            '|' -> { stack.last().hasAlt = true; i++; continue }
+            '|' -> { stack.last().hasAlt = true; atStart = stack.last().startable; i++; continue }
             ')' -> {
                 val f = stack.removeLast(); i++
                 val qs = quantifiers()
                 if (qs.any { it.first } && (f.hasQuant || f.hasAlt)) return "nested quantifier"
                 if (stack.isEmpty()) return "unbalanced parentheses"
+                if (f.startable && qs.any { it.second }) return unboundedStart
+                atStart = false
                 if (f.hasQuant || qs.isNotEmpty()) stack.last().hasQuant = true
                 continue
             }
@@ -77,7 +83,10 @@ fun lint(pattern: String): String? {
             }
             else -> i++
         }
-        if (quantifiers().isNotEmpty()) stack.last().hasQuant = true
+        val qs = quantifiers()
+        if (qs.isNotEmpty()) stack.last().hasQuant = true
+        if (atStart && qs.any { it.second }) return unboundedStart
+        atStart = false
     }
     if (stack.size != 1) return "unbalanced parentheses"
     return if (unbounded > 3) "more than 3 unbounded quantifiers (use .{0,60}, not .*)" else null
@@ -96,6 +105,9 @@ class CommunityListTest {
     // From review: each branch of the scanner, and ways to hide a group from it.
     @Test fun lintRejectsEvasions() = listOf("(a|b){2,}", "(a+){1,5}b", "((a+))+b", "(?<=x)y", "\\k<n>",
         "(a|a[a[b](])+b", "(a|aa[a[b])(])+b", "(a|aa\\Q(\\E)+b", "(?x)(a +) +b", "(a|a){25}b", "(\\w+\\s?){12}$", "(a+){1}{2,}b", "\\\\(?=x)y", "(a|aa[](])+b", "(a|aa[^](])+b").forEach { assertNotNull(it, lint(it)) }
+    // An unbounded quantifier that can start the match rescans the rest of the text from every position: quadratic.
+    @Test fun lintRejectsUnboundedStart() = listOf("\\d+%", "[0-9]+ off", "(ab|[0-9]+%)x", "(?:a|b+c)", "(ab)+c", "x|y*z", "a+?b").forEach { assertNotNull(it, lint(it)) }
+    @Test fun lintAcceptsUnboundedAfterTheStart() = listOf("x\\d+%", "(^|[^a-z])\\d+%", "\\b\\d+%", ".{0,60}x", "(ab|cd)\\d+%", "[0-9][ %]{0,2}off").forEach { assertNull(it, lint(it)) }
     @Test fun lintAcceptsOptionalGroup() = listOf("(a|b){0,1}", "(?:ab|cd)?").forEach { assertNull(it, lint(it)) }
     @Test fun languages() {
         assertEquals(listOf("en", "fa"), langs)

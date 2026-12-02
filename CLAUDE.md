@@ -181,5 +181,9 @@ Say "no findings" if there are none.
   not zsh: an unquoted `$G` with flags doesn't split in zsh) before the first tag.
 - 2026-12-02 (Task 8): `wm size` on the running `pos33` emulator froze System UI ("isn't responding"); tap
   Close app and it recovers. Run `wm size reset` before `adb emu kill`, or the AVD keeps the size.
+- 2026-12-02 (Task 8): a community rule starting with `[0-9]+…` (even inside a leading alternative) is
+  quadratic under find-anywhere: ~32 ms on 2000 digits on the JDK, >100 ms on CI's ICU emulator, so the
+  device check failed 2 of 3 runs. `lint` now rejects it. Time a new rule on each stress unit at 500/1000/2000
+  chars: ~4× per doubling means quadratic, even when it passes.
 - 2026-12-02 (Task 8): the Write tool turns `\u200c`-style escapes in text into the real characters, so a
   doc meant to show `[ \u200c]?` showed an invisible ZWNJ. Write escapes in docs with a script and grep them.

@@ -124,7 +124,8 @@ what is shared is the pattern file format plus a shared test-vector file rather 
      (`*`, `+`, `{n,}`). Authors write `.{0,40}` rather than `.*`. One implementation, in the Android
      unit tests. It is a scanner, so it also rejects what it can't scan reliably: any `(?` group except
      `(?:`, `\Q`, a class inside a class, and a class starting with `]`. `{n}` with n ≥ 3 counts as
-     repeating (Task 4 review).
+     repeating (Task 4 review). An unbounded quantifier that can start the match (`\d+%`, or one at the
+     head of a leading group or alternative) is rejected too: find-anywhere makes it quadratic (Task 8).
   2. **On the device, when a pattern is added or a list imported:** each pattern is run against stress
      strings (ASCII only; Persian units were tried in Task 7 and made a good English rule fail on a slow
      emulator) on the device's own engine with a time limit, and slow ones are rejected with a message.

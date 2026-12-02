@@ -83,6 +83,9 @@ Write patterns so that they are fast on every phone:
   `(a|b)*`. `{n}` counts as repeating when n ≥ 3.
 - **At most 3 unbounded quantifiers** (`*`, `+`, `{n,}`) per pattern.
 - **Bounded gaps:** use `.{0,60}`, never `.*`.
+- **No unbounded quantifier at the start** of the pattern, or of a group or alternative it starts with:
+  `\d+%` rescans the rest of the message from every position. Use one digit (`\d%` hides the same
+  messages), or put a word or `\b` before it.
 - **Not allowed:** backreferences, lookarounds and any other `(?` group except `(?:`, `\Q…\E`, a class
   inside a class, and a class starting with `]`.
 - **Two signals per block rule**, for example "won" plus "gift card", or "package" plus "fee" plus a link.
