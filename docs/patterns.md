@@ -32,7 +32,7 @@ The user's own rules are stored in the same format. The app's **Whole word** box
 3. Otherwise it is shown.
 
 Allow beats block, so an allow rule is how a list protects one-time codes, bills and orders from its own
-block rules. The user's rules and every ticked language's list are judged together, which is why each
+block rules. The user's rules and every turned-on language's list are judged together, which is why each
 language's vectors are also checked against all lists at once.
 
 The filter **fails open**: an error, a timeout or anything unreadable means the message is shown.

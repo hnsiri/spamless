@@ -77,7 +77,7 @@
     <string name="test_blocked">Blocked by %1$s</string>
     <string name="test_allowed_by">Allowed by %1$s</string>
     <string name="test_allowed">Allowed: no rule matches</string>
-    <string name="test_rule_turned_off">A rule was too slow to check, so it has been turned off.</string>
+    <string name="test_rule_turned_off">%1$s\nA rule was too slow to check, so it has been turned off.</string>
     <string name="test_contacts">Messages from your contacts are always shown (in Google Messages and most other messaging apps).</string>
 
     <!-- Shared lists -->

@@ -48,11 +48,13 @@ class TestActivity : Activity() {
             ui {
                 run.done(R.string.test)
                 val blocked = rule?.action == Action.BLOCK
-                findViewById<TextView>(R.id.result).text = when {
+                val verdict = when {
                     rule == null -> getString(R.string.test_allowed)
                     blocked -> getString(R.string.test_blocked, ruleLabel(rule))
                     else -> getString(R.string.test_allowed_by, ruleLabel(rule))
-                } + if (turnedOff) "\n" + getString(R.string.test_rule_turned_off) else ""
+                }
+                findViewById<TextView>(R.id.result).text =
+                    if (turnedOff) getString(R.string.test_rule_turned_off, verdict) else verdict
                 findViewById<ImageView>(R.id.resultIcon).apply {
                     setImageResource(if (blocked) R.drawable.ic_block else R.drawable.ic_allow)
                     imageTintList = getColorStateList(if (blocked) R.color.icon_block else R.color.icon_allow)
