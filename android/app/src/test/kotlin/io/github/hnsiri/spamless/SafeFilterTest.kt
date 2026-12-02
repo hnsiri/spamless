@@ -7,6 +7,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.regex.Matcher
 
 class SafeFilterTest {
     // Measured on JDK 21: "(a+)+b" and "(\w+\s?)+$" are fast there (JDK 9+ memoizes group loops), but
@@ -21,7 +22,7 @@ class SafeFilterTest {
     @Test fun slowPatternDetected() = assertTrue(SafeFilter.isTooSlow(slowPattern))
     @Test fun normalPatternNotSlow() = assertFalse(SafeFilter.isTooSlow("you (have )?won .{0,40}(prize|gift)"))
     // A stall (GC, a busy phone) isn't slowness: a timed-out stress string gets one retry.
-    private fun stallingFirst(stalls: Int): (java.util.regex.Matcher) -> Boolean {
+    private fun stallingFirst(stalls: Int): (Matcher) -> Boolean {
         val calls = AtomicInteger()
         return { if (calls.getAndIncrement() < stalls) Thread.sleep(SafeFilter.STRESS_MS * 2); it.find() }
     }
